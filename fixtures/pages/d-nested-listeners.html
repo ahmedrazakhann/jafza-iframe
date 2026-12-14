@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Nested click listeners</title><link rel="stylesheet" href="/style.css">
+<style>
+  .cdd { position: relative; width: 240px; margin: 6px 0 14px; }
+  .cdd-display { cursor: pointer; border: 1px solid #94a3b8; padding: 4px 8px; background: #fff; }
+  .cdd-list { list-style: none; margin: 0; padding: 0; border: 1px solid #94a3b8; }
+  .cdd-list li { padding: 4px 8px; cursor: pointer; }
+</style></head>
+<body>
+<!-- A page-wide wrapper with a click listener of its own, as legacy portals have (it closes open menus). Inside it,
+     custom dropdowns with no ARIA: the trigger is a div with its own click listener, the options are delegated. -->
+<div id="page">
+  <h1>Shipment routing</h1>
+  <div>Country of Origin</div>
+  <div class="cdd">
+    <div class="cdd-display" id="origin">[Please Select]</div>
+    <ul class="cdd-list" id="origins" style="display: none"><li data-value="IN">India</li><li data-value="AE">UAE</li></ul>
+  </div>
+  <div>Port of Loading</div>
+  <div class="cdd">
+    <div class="cdd-display" id="port">[Please Select]</div>
+    <ul class="cdd-list" id="ports" style="display: none"><li data-value="INNSA">Nhava Sheva (JNPT)</li><li data-value="INMUN">Mundra</li></ul>
+  </div>
+  <p class="note">clicks: <span id="log"></span></p>
+</div>
+<script>
+  window.clicks = [];
+  const note = id => {
+    window.clicks.push(id);
+    document.getElementById('log').textContent = window.clicks.join(', ');
+  };
+  document.getElementById('page').addEventListener('click', () => {});
+  for (const id of ['origin', 'port']) {
+    document.getElementById(id).addEventListener('click', e => {
+      const list = document.getElementById(id + 's');
+      list.style.display = list.style.display === 'none' ? '' : 'none';
+      note(id);
+    });
+  }
+  for (const id of ['origins', 'ports']) {
+    document.getElementById(id).addEventListener('click', e => {
+      const li = e.target.closest('li');
+      if (li) note(li.dataset.value);
+    });
+  }
+</script>
+</body>
+</html>

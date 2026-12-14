@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSS zoom form</title>
+<style>
+  body { margin: 0; padding: 12px; font-family: sans-serif; }
+  .row { display: flex; align-items: center; gap: 8px; height: 40px; }
+  .row label { width: 120px; }
+  .row input { width: 160px; height: 24px; }
+  #far { position: absolute; left: 300px; top: 230px; }
+</style>
+</head>
+<body>
+<!-- The form of the CSS zoom cases (css-zoom.html): fields further and further from the frame's top-left, and a
+     button to the right. ?zoom= sets CSS zoom on this page itself. -->
+<div class="row"><label for="z1">Zoom field 1</label><input type="text" id="z1"></div>
+<div class="row"><label for="z2">Zoom field 2</label><input type="text" id="z2"></div>
+<div class="row"><label for="z3">Zoom field 3</label><input type="text" id="z3"></div>
+<div class="row"><label for="z4">Zoom field 4</label><input type="text" id="z4"></div>
+<button type="button" id="far">Far button</button>
+<script>
+  const zoom = new URLSearchParams(location.search).get('zoom');
+  if (zoom) document.documentElement.style.zoom = zoom;
+  window.farClicks = 0;
+  document.getElementById('far').addEventListener('click', () => window.farClicks++);
+</script>
+</body>
+</html>

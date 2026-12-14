@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Delegated clicks</title><link rel="stylesheet" href="/style.css">
+<style>
+  .list { list-style: none; margin: 0; padding: 0; width: 220px; border: 1px solid #94a3b8; }
+  .list li { padding: 4px 8px; cursor: pointer; }
+  .pick { color: #0b5ea8; text-decoration: underline; cursor: pointer; }
+  td { border: 1px solid #cbd5e1; padding: 2px 6px; }
+</style></head>
+<body>
+<h1>Delegated clicks</h1>
+<!-- A custom dropdown's open list: one listener on the list, the options only pointer-styled. -->
+<ul class="list" id="ports"><li data-value="INNSA">Nhava Sheva (JNPT)</li><li data-value="INMUN">Mundra</li><li data-value="INMAA">Chennai</li></ul>
+<!-- Search results: one listener on the box, a pointer-styled "Select" per row. -->
+<div id="results"><table><tbody>
+  <tr><td>MAE-EMM</td><td>EMMA MAERSK</td><td><span class="pick" data-code="MAE-EMM">Select</span></td></tr>
+  <tr><td>MAE-MAD</td><td>MADRID MAERSK</td><td><span class="pick" data-code="MAE-MAD">Select</span></td></tr>
+</tbody></table></div>
+<p class="note">clicks: <span id="log"></span></p>
+<script>
+  window.clicks = [];
+  const note = id => {
+    window.clicks.push(id);
+    document.getElementById('log').textContent = window.clicks.join(', ');
+  };
+  document.getElementById('ports').addEventListener('click', e => {
+    const li = e.target.closest('li');
+    if (li) note(li.dataset.value);
+  });
+  document.getElementById('results').addEventListener('click', e => {
+    const pick = e.target.closest('.pick');
+    if (pick) note(pick.dataset.code);
+  });
+</script>
+</body>
+</html>

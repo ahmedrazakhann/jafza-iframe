@@ -1,0 +1,1098 @@
+{
+  "tabId": 1453860535,
+  "url": "http://localhost:8787/d-nested-listeners.html",
+  "title": "Nested click listeners",
+  "frames": [
+    {
+      "frameId": "EA4E41CD0862570FF9AB9AE2339096F8",
+      "url": "http://localhost:8787/d-nested-listeners.html",
+      "depth": 0,
+      "loaderId": "0EC80061ED517B268A58BE31952428E7",
+      "adFrame": false,
+      "ownerBackendNodeId": null,
+      "status": "captured",
+      "nodes": [
+        {
+          "backendDOMNodeId": 1,
+          "childIds": ["2"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 144
+          },
+          "frameId": "EA4E41CD0862570FF9AB9AE2339096F8",
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              },
+              {
+                "attribute": "aria-label",
+                "superseded": true,
+                "type": "attribute"
+              },
+              {
+                "nativeSource": "title",
+                "type": "relatedElement",
+                "value": {
+                  "type": "computedString",
+                  "value": "Nested click listeners"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "Nested click listeners"
+          },
+          "nodeId": "1",
+          "properties": [
+            {
+              "name": "focusable",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "focused",
+              "value": {
+                "type": "booleanOrUndefined",
+                "value": true
+              }
+            },
+            {
+              "name": "url",
+              "value": {
+                "type": "string",
+                "value": "http://localhost:8787/d-nested-listeners.html"
+              }
+            }
+          ],
+          "role": {
+            "type": "internalRole",
+            "value": "RootWebArea"
+          }
+        },
+        {
+          "backendDOMNodeId": 2,
+          "childIds": ["13"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 0
+          },
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "2",
+          "parentId": "1",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 13,
+          "childIds": ["17"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 0
+          },
+          "ignored": true,
+          "ignoredReasons": [
+            {
+              "name": "uninteresting",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          ],
+          "nodeId": "13",
+          "parentId": "2",
+          "role": {
+            "type": "role",
+            "value": "none"
+          }
+        },
+        {
+          "backendDOMNodeId": 17,
+          "childIds": ["19", "22", "25", "37", "40", "52"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "17",
+          "parentId": "13",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 19,
+          "childIds": ["20"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 96
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              },
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "Shipment routing"
+                }
+              },
+              {
+                "attribute": "title",
+                "superseded": true,
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": "Shipment routing"
+          },
+          "nodeId": "19",
+          "parentId": "17",
+          "properties": [
+            {
+              "name": "level",
+              "value": {
+                "type": "integer",
+                "value": 1
+              }
+            }
+          ],
+          "role": {
+            "type": "role",
+            "value": "heading"
+          }
+        },
+        {
+          "backendDOMNodeId": 22,
+          "childIds": ["23"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "22",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 25,
+          "childIds": ["27"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "25",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 37,
+          "childIds": ["38"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "37",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 40,
+          "childIds": ["42"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "40",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 52,
+          "childIds": ["53", "54"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 133
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "52",
+          "parentId": "17",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "paragraph"
+          }
+        },
+        {
+          "backendDOMNodeId": 20,
+          "childIds": ["-1000000002"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "Shipment routing"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "Shipment routing"
+          },
+          "nodeId": "20",
+          "parentId": "19",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 23,
+          "childIds": ["-1000000003"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "Country of Origin"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "Country of Origin"
+          },
+          "nodeId": "23",
+          "parentId": "22",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 27,
+          "childIds": ["28"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "27",
+          "parentId": "25",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 38,
+          "childIds": ["-1000000005"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "Port of Loading"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "Port of Loading"
+          },
+          "nodeId": "38",
+          "parentId": "37",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 42,
+          "childIds": ["43"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "42",
+          "parentId": "40",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "backendDOMNodeId": 53,
+          "childIds": ["-1000000007"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "clicks:"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "clicks:"
+          },
+          "nodeId": "53",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "backendDOMNodeId": 54,
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 88
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "attribute": "aria-labelledby",
+                "type": "relatedElement"
+              },
+              {
+                "attribute": "aria-label",
+                "type": "attribute"
+              }
+            ],
+            "type": "computedString",
+            "value": ""
+          },
+          "nodeId": "54",
+          "parentId": "52",
+          "properties": [],
+          "role": {
+            "type": "role",
+            "value": "generic"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Shipment routing"
+          },
+          "nodeId": "-1000000002",
+          "parentId": "20",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Country of Origin"
+          },
+          "nodeId": "-1000000003",
+          "parentId": "23",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 28,
+          "childIds": ["-1000000004"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "[Please Select]"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "[Please Select]"
+          },
+          "nodeId": "28",
+          "parentId": "27",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "Port of Loading"
+          },
+          "nodeId": "-1000000005",
+          "parentId": "38",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "backendDOMNodeId": 43,
+          "childIds": ["-1000000006"],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 158
+          },
+          "ignored": false,
+          "name": {
+            "sources": [
+              {
+                "type": "contents",
+                "value": {
+                  "type": "computedString",
+                  "value": "[Please Select]"
+                }
+              }
+            ],
+            "type": "computedString",
+            "value": "[Please Select]"
+          },
+          "nodeId": "43",
+          "parentId": "42",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "StaticText"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "clicks:"
+          },
+          "nodeId": "-1000000007",
+          "parentId": "53",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "[Please Select]"
+          },
+          "nodeId": "-1000000004",
+          "parentId": "28",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        },
+        {
+          "childIds": [],
+          "chromeRole": {
+            "type": "internalRole",
+            "value": 101
+          },
+          "ignored": false,
+          "name": {
+            "type": "computedString",
+            "value": "[Please Select]"
+          },
+          "nodeId": "-1000000006",
+          "parentId": "43",
+          "properties": [],
+          "role": {
+            "type": "internalRole",
+            "value": "InlineTextBox"
+          }
+        }
+      ],
+      "fields": {}
+    }
+  ],
+  "viewport": {
+    "scrollX": 0,
+    "scrollY": 0,
+    "width": 1280,
+    "height": 700,
+    "contentWidth": 1280,
+    "contentHeight": 700,
+    "scale": 1
+  },
+  "layout": {
+    "": {
+      "documents": [
+        {
+          "baseURL": 0,
+          "contentHeight": 700,
+          "contentLanguage": -1,
+          "contentWidth": 1280,
+          "documentURL": 0,
+          "encodingName": 2,
+          "frameId": 3,
+          "layout": {
+            "bounds": [
+              [0, 0, 1280, 700],
+              [0, 0, 1280, 235.578125],
+              [16, 16, 1248, 203.578125],
+              [16, 16, 1248, 203.578125],
+              [16, 16, 1248, 28],
+              [16, 16, 176.1875, 27],
+              [16, 57.390625, 1248, 21],
+              [16, 57.390625, 122.546875, 20],
+              [16, 84.390625, 240, 31],
+              [16, 84.390625, 240, 31],
+              [25, 89.390625, 100.890625, 20],
+              [16, 129.390625, 1248, 21],
+              [16, 129.390625, 108.75, 20],
+              [16, 156.390625, 240, 31],
+              [16, 156.390625, 240, 31],
+              [25, 161.390625, 100.890625, 20],
+              [16, 201.390625, 1248, 18.1875],
+              [16, 201.390625, 35.84375, 18],
+              [51.84375, 201.390625, 0, 18]
+            ],
+            "clientRects": [
+              [],
+              [0, 0, 1280, 700],
+              [0, 0, 1248, 204],
+              [0, 0, 1248, 204],
+              [0, 0, 1248, 28],
+              [],
+              [0, 0, 1248, 21],
+              [],
+              [0, 0, 240, 31],
+              [1, 1, 238, 29],
+              [],
+              [0, 0, 1248, 21],
+              [],
+              [0, 0, 240, 31],
+              [1, 1, 238, 29],
+              [],
+              [0, 0, 1248, 18],
+              [],
+              [0, 0, 0, 0]
+            ],
+            "nodeIndex": [0, 2, 12, 16, 18, 19, 21, 22, 24, 26, 27, 36, 37, 39, 41, 42, 51, 52, 53],
+            "offsetRects": [
+              [],
+              [0, 0, 1280, 236],
+              [0, 0, 1248, 204],
+              [16, 16, 1248, 204],
+              [16, 16, 1248, 28],
+              [],
+              [16, 57, 1248, 21],
+              [],
+              [16, 84, 240, 31],
+              [0, 0, 240, 31],
+              [],
+              [16, 129, 1248, 21],
+              [],
+              [16, 156, 240, 31],
+              [0, 0, 240, 31],
+              [],
+              [16, 201, 1248, 18],
+              [],
+              [52, 201, 0, 18]
+            ],
+            "scrollRects": [
+              [],
+              [0, 0, 1280, 700],
+              [0, 0, 1248, 204],
+              [0, 0, 1248, 204],
+              [0, 0, 1248, 28],
+              [],
+              [0, 0, 1248, 21],
+              [],
+              [0, 0, 240, 31],
+              [0, 0, 238, 29],
+              [],
+              [0, 0, 1248, 21],
+              [],
+              [0, 0, 240, 31],
+              [0, 0, 238, 29],
+              [],
+              [0, 0, 1248, 18],
+              [],
+              [0, 0, 0, 0]
+            ],
+            "stackingContexts": {
+              "index": [0, 1]
+            },
+            "styles": [
+              [],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 40, 12, 10],
+              [9, 10, 11, 44, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 44, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 40, 12, 10],
+              [9, 10, 11, 44, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 44, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [9, 10, 11, 12, 12, 10, 10, 13, 12, 10],
+              [69, 10, 11, 12, 12, 10, 10, 13, 12, 10]
+            ],
+            "text": [-1, -1, -1, -1, -1, 36, -1, 37, -1, -1, 45, -1, 57, -1, -1, 45, -1, 66, -1]
+          },
+          "nodes": {
+            "attributes": [
+              [],
+              [],
+              [7, 8],
+              [],
+              [16, 17],
+              [],
+              [],
+              [21, 22, 23, 24],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [32, 33],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [38, 39],
+              [],
+              [38, 42, 32, 43],
+              [],
+              [],
+              [38, 47, 32, 48, 49, 50],
+              [52, 53],
+              [],
+              [52, 55],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [],
+              [38, 39],
+              [],
+              [38, 42, 32, 58],
+              [],
+              [],
+              [38, 47, 32, 59, 49, 50],
+              [52, 60],
+              [],
+              [52, 62],
+              [],
+              [],
+              [],
+              [38, 65],
+              [],
+              [32, 68],
+              [],
+              [],
+              [],
+              [],
+              []
+            ],
+            "backendNodeId": [
+              1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+              30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,
+              56, 57, 58, 59
+            ],
+            "contentDocumentIndex": {
+              "index": [],
+              "value": []
+            },
+            "currentSourceURL": {
+              "index": [],
+              "value": []
+            },
+            "inputChecked": {
+              "index": []
+            },
+            "inputValue": {
+              "index": [],
+              "value": []
+            },
+            "isClickable": {
+              "index": [16, 26, 29, 41, 44]
+            },
+            "nodeName": [
+              4, 5, 6, 14, 15, 18, 19, 20, 19, 26, 19, 19, 28, 19, 29, 19, 31, 19, 35, 19, 19, 31, 19, 19, 31, 19, 31,
+              19, 19, 46, 51, 19, 51, 19, 19, 19, 31, 19, 19, 31, 19, 31, 19, 19, 46, 51, 19, 51, 19, 19, 19, 64, 19,
+              67, 19, 19, 70, 19, 19
+            ],
+            "nodeType": [
+              9, 10, 1, 1, 1, 1, 3, 1, 3, 1, 3, 3, 1, 3, 8, 3, 1, 3, 1, 3, 3, 1, 3, 3, 1, 3, 1, 3, 3, 1, 1, 3, 1, 3, 3,
+              3, 1, 3, 3, 1, 3, 1, 3, 3, 1, 1, 3, 1, 3, 3, 3, 1, 3, 1, 3, 3, 1, 3, 3
+            ],
+            "nodeValue": [
+              -1, -1, -1, -1, -1, -1, 1, -1, 25, -1, 27, 25, -1, 25, 30, 25, -1, 34, -1, 36, 34, -1, 37, 34, -1, 41, -1,
+              45, 41, -1, -1, 54, -1, 56, 34, 34, -1, 57, 34, -1, 41, -1, 45, 41, -1, -1, 61, -1, 63, 34, 34, -1, 66,
+              -1, 25, 25, -1, 71, 72
+            ],
+            "optionSelected": {
+              "index": []
+            },
+            "originURL": {
+              "index": [],
+              "value": []
+            },
+            "parentIndex": [
+              -1, 0, 0, 2, 3, 3, 5, 3, 3, 3, 9, 2, 2, 12, 12, 12, 12, 16, 16, 18, 16, 16, 21, 16, 16, 24, 24, 26, 24,
+              24, 29, 30, 29, 32, 24, 16, 16, 36, 16, 16, 39, 39, 41, 39, 39, 44, 45, 44, 47, 39, 16, 16, 51, 51, 16,
+              12, 12, 56, 12
+            ],
+            "pseudoIdentifier": {
+              "index": [],
+              "value": []
+            },
+            "pseudoType": {
+              "index": [],
+              "value": []
+            },
+            "shadowRootType": {
+              "index": [],
+              "value": []
+            },
+            "textValue": {
+              "index": [],
+              "value": []
+            }
+          },
+          "publicId": -1,
+          "scrollOffsetX": 0,
+          "scrollOffsetY": 0,
+          "systemId": -1,
+          "textBoxes": {
+            "bounds": [
+              [16, 16, 176.1875, 27],
+              [16, 57.390625, 122.546875, 20],
+              [25, 89.390625, 100.890625, 20],
+              [16, 129.390625, 108.75, 20],
+              [25, 161.390625, 100.890625, 20],
+              [16, 201.390625, 35.84375, 18]
+            ],
+            "layoutIndex": [5, 7, 10, 12, 15, 17],
+            "length": [16, 17, 15, 15, 15, 7],
+            "start": [0, 0, 0, 0, 0, 0]
+          },
+          "title": 1
+        }
+      ],
+      "strings": [
+        "http://localhost:8787/d-nested-listeners.html",
+        "Nested click listeners",
+        "UTF-8",
+        "EA4E41CD0862570FF9AB9AE2339096F8",
+        "#document",
+        "html",
+        "HTML",
+        "lang",
+        "en",
+        "block",
+        "visible",
+        "1",
+        "auto",
+        "static",
+        "HEAD",
+        "META",
+        "charset",
+        "utf-8",
+        "TITLE",
+        "#text",
+        "LINK",
+        "rel",
+        "stylesheet",
+        "href",
+        "/style.css",
+        "\n",
+        "STYLE",
+        "\n  .cdd { position: relative; width: 240px; margin: 6px 0 14px; }\n  .cdd-display { cursor: pointer; border: 1px solid #94a3b8; padding: 4px 8px; background: #fff; }\n  .cdd-list { list-style: none; margin: 0; padding: 0; border: 1px solid #94a3b8; }\n  .cdd-list li { padding: 4px 8px; cursor: pointer; }\n",
+        "BODY",
+        "#comment",
+        " A page-wide wrapper with a click listener of its own, as legacy portals have (it closes open menus). Inside it,\n     custom dropdowns with no ARIA: the trigger is a div with its own click listener, the options are delegated. ",
+        "DIV",
+        "id",
+        "page",
+        "\n  ",
+        "H1",
+        "Shipment routing",
+        "Country of Origin",
+        "class",
+        "cdd",
+        "relative",
+        "\n    ",
+        "cdd-display",
+        "origin",
+        "pointer",
+        "[Please Select]",
+        "UL",
+        "cdd-list",
+        "origins",
+        "style",
+        "display: none",
+        "LI",
+        "data-value",
+        "IN",
+        "India",
+        "AE",
+        "UAE",
+        "Port of Loading",
+        "port",
+        "ports",
+        "INNSA",
+        "Nhava Sheva (JNPT)",
+        "INMUN",
+        "Mundra",
+        "P",
+        "note",
+        "clicks: ",
+        "SPAN",
+        "log",
+        "inline",
+        "SCRIPT",
+        "\n  window.clicks = [];\n  const note = id => {\n    window.clicks.push(id);\n    document.getElementById('log').textContent = window.clicks.join(', ');\n  };\n  document.getElementById('page').addEventListener('click', () => {});\n  for (const id of ['origin', 'port']) {\n    document.getElementById(id).addEventListener('click', e => {\n      const list = document.getElementById(id + 's');\n      list.style.display = list.style.display === 'none' ? '' : 'none';\n      note(id);\n    });\n  }\n  for (const id of ['origins', 'ports']) {\n    document.getElementById(id).addEventListener('click', e => {\n      const li = e.target.closest('li');\n      if (li) note(li.dataset.value);\n    });\n  }\n",
+        "\n\n\n"
+      ]
+    }
+  },
+  "ms": 53
+}

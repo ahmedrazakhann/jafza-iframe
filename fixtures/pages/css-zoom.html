@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSS zoom</title>
+<style>
+  body { margin: 0; font-family: sans-serif; }
+  header { height: 40px; padding: 0 16px; display: flex; align-items: center; background: #e5e7eb; }
+  .frame-box { position: absolute; top: 60px; left: 30px; width: 600px; height: 400px; }
+  .scrolled .frame-box { top: 1400px; }
+  .scrolled { min-height: 2400px; }
+  iframe { width: 100%; height: 100%; border: 1px solid #999; }
+</style>
+</head>
+<body>
+<!--
+  A form in a same-origin iframe under CSS zoom, chosen with ?case=:
+    none       no zoom (the control)
+    page       zoom 1.25 on this page's <html>, above the iframe
+    frame      zoom 1.25 on the iframe element
+    inner      zoom 0.8 on the framed page itself
+    scrolled   zoom 1.25 on <html>, and the iframe far down: the page scrolls to reach it
+  Chrome's DOM.getContentQuads leaves out the zoom of the page and frame cases; the layer must click right in all.
+-->
+<header>CSS zoom case: <span id="case"></span></header>
+<div class="frame-box" id="box"></div>
+<script>
+  const kase = new URLSearchParams(location.search).get('case') || 'none';
+  document.getElementById('case').textContent = kase;
+  const frame = document.createElement('iframe');
+  frame.title = 'Zoomed form';
+  frame.src = kase === 'inner' ? '/css-zoom-form.html?zoom=0.8' : '/css-zoom-form.html';
+  if (kase === 'page' || kase === 'scrolled') document.documentElement.style.zoom = '1.25';
+  if (kase === 'scrolled') document.body.classList.add('scrolled');
+  if (kase === 'frame') frame.style.zoom = '1.25';
+  frame.addEventListener('load', () => (document.title = 'CSS zoom ready'));
+  document.getElementById('box').append(frame);
+</script>
+</body>
+</html>
