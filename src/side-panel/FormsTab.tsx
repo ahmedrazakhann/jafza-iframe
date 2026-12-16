@@ -166,6 +166,44 @@ export function PayloadsTab({ forms, onUse }: { forms: Forms; onUse: (payload: F
   );
 }
 
+/** Which form payload (JSON structure) extract + fill should use. */
+export function PayloadPicker({
+  forms,
+  value,
+  onChange,
+}: {
+  forms: Forms;
+  value: number | null;
+  onChange: (id: number | null) => void;
+}) {
+  const { state } = forms;
+  if (state.status === 'loading') return null;
+  const chosen = state.payloads.find(item => item.id === value);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="nb-payload" className="text-xs font-semibold uppercase tracking-wide text-nb-muted">
+        Form payload
+      </label>
+      <Select
+        id="nb-payload"
+        aria-label="Form payload"
+        className="w-full rounded-xl py-2 text-sm shadow-sm"
+        value={chosen ? String(chosen.id) : ''}
+        disabled={!state.payloads.length}
+        onChange={event => onChange(event.target.value ? Number(event.target.value) : null)}>
+        <option value="">
+          {state.payloads.length ? 'Optional: similar form example…' : 'No form payloads yet'}
+        </option>
+        {state.payloads.map(item => (
+          <option key={item.id} value={item.id}>
+            {item.name}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+}
+
 /** The dropdown above the details box: the agent instruction to send with them, or none. */
 export function InstructionPicker({
   forms,

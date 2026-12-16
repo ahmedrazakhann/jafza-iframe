@@ -626,7 +626,7 @@
 // }
 
 // Form-fill panel: paste details as XML or JSON, then run the agent with a fixed prompt to fill the form in this tab.
-import { useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { capabilityOf, DEFAULT_SETTINGS, providersStorage, settingsStorage } from '@src/store/settings';
 import type { ProviderConfig } from '@src/store/settings';
 import { makePair } from '@src/llm/profiles';
@@ -647,15 +647,22 @@ import { LogoMark } from '@src/ui/icons';
 import { composeRunText } from './forms';
 import type { User } from './auth';
 import type { FormPayload } from './forms';
-import { InstructionPicker, PanelTabs, PayloadsTab, useForms } from './FormsTab';
+import { InstructionPicker, PanelTabs, PayloadPicker, PayloadsTab, useForms } from './FormsTab';
 import type { PanelTab } from './FormsTab';
+import { detailsFromUpload } from './extract-details';
 
 const NO_PROVIDERS: ProviderConfig[] = [];
 const DETAILS_KEY = 'nb_form_details_text';
 const INSTRUCTION_KEY = 'nb_form_instruction_id';
+const PAYLOAD_KEY = 'nb_form_payload_id';
 
 function readInstructionId(): number | null {
   const id = Number(localStorage.getItem(INSTRUCTION_KEY));
+  return id > 0 ? id : null;
+}
+
+function readPayloadId(): number | null {
+  const id = Number(localStorage.getItem(PAYLOAD_KEY));
   return id > 0 ? id : null;
 }
 
@@ -669,9 +676,12 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const [state, dispatch] = useReducer(reduce, INITIAL);
   const [details, setDetails] = useState(() => localStorage.getItem(DETAILS_KEY) ?? '');
   const [detailsError, setDetailsError] = useState('');
+  const [extracting, setExtracting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const forms = useForms();
   const [tab, setTab] = useState<PanelTab>('fill');
   const [instructionId, setInstructionId] = useState<number | null>(readInstructionId);
+  const [payloadId, setPayloadId] = useState<number | null>(readPayloadId);
 
   useEffect(() => void setLanguage(settings.uiLanguage), [settings.uiLanguage]);
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
@@ -707,10 +717,17 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
 
   const instruction =
     forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
+  const payload =
+    forms.state.status === 'ready' ? (forms.state.payloads.find(item => item.id === payloadId) ?? null) : null;
 
   const chooseInstruction = (id: number | null) => {
     setInstructionId(id);
     localStorage.setItem(INSTRUCTION_KEY, String(id ?? ''));
+  };
+
+  const choosePayload = (id: number | null) => {
+    setPayloadId(id);
+    localStorage.setItem(PAYLOAD_KEY, String(id ?? ''));
   };
 
   const saveDetails = (text: string) => {
@@ -719,9 +736,29 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
     localStorage.setItem(DETAILS_KEY, text);
   };
 
-  const loadPayload = (payload: FormPayload) => {
-    saveDetails(payload.payloadSchema);
+  const loadPayload = (row: FormPayload) => {
+    choosePayload(row.id);
+    saveDetails(row.payloadSchema);
     setTab('fill');
+  };
+
+  const onUploadFiles = async (list: FileList | null) => {
+    const files = list ? [...list] : [];
+    if (!files.length || extracting) return;
+    setExtracting(true);
+    setDetailsError('');
+    // Payload example is optional — a soft template when you have one similar form JSON.
+    const result = await detailsFromUpload(files, {
+      exampleSchema: payload?.payloadSchema,
+      formName: payload?.name,
+    });
+    setExtracting(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    if (!result.ok) {
+      setDetailsError(result.error);
+      return;
+    }
+    saveDetails(result.details);
   };
 
   const runAgent = () => {
@@ -778,9 +815,28 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
               My details v2
             </label>
             <p className="text-xs text-nb-muted">
-              Paste your details as XML or JSON. They are saved automatically and used when you run the agent.
+              Upload document(s) to build My details JSON (shared form pattern, adapted per document). Optionally pick a
+              similar payload as a soft example. Then Run — the agent matches JSON to the live page.
             </p>
+            <PayloadPicker forms={forms} value={payloadId} onChange={choosePayload} />
             <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".json,.xml,.txt,.csv,.pdf,image/*,application/pdf,application/json,text/xml,text/plain,text/csv"
+                className="sr-only"
+                onChange={e => void onUploadFiles(e.target.files)}
+              />
+              <button
+                type="button"
+                disabled={extracting}
+                className="rounded-lg border border-nb-border bg-nb-surface px-3 py-1.5 text-xs font-semibold text-nb-fg disabled:opacity-40"
+                onClick={() => fileInputRef.current?.click()}>
+                {extracting ? 'Extracting…' : 'Upload & extract'}
+              </button>
+            </div>
             <textarea
               id="nb-details"
               spellCheck={false}
