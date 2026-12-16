@@ -6,7 +6,7 @@ import { keysStorage, providersStorage, settingsStorage } from '@src/store/setti
 import type { ProviderConfig } from '@src/store/settings';
 
 // The main backend. A build made with WXT_BACKEND_URL set (for a local backend) uses that instead.
-export const BACKEND_URL = import.meta.env.WXT_BACKEND_URL || 'http://localhost:3333';
+export const BACKEND_URL = import.meta.env.WXT_BACKEND_URL || 'https://backend-chrome-plugin.gptglow.com';
 
 const TOKEN_KEY = 'nb_auth_token';
 
