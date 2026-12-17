@@ -650,6 +650,7 @@ import type { FormPayload } from './forms';
 import { InstructionPicker, PanelTabs, PayloadsTab, useForms } from './FormsTab';
 import type { PanelTab } from './FormsTab';
 import { detailsFromUpload } from './extract-details';
+import { alertLine, playAlert } from './attention';
 
 const NO_PROVIDERS: ProviderConfig[] = [];
 const DETAILS_KEY = 'nb_form_details_text';
@@ -711,6 +712,15 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   // Only the current run is shown, without the prompt the panel sent: earlier chat history and the user message stay hidden.
   const lastUser = state.entries.map(e => e.kind).lastIndexOf('user');
   const runEntries = state.entries.slice(lastUser + 1);
+  const waiting = state.prompts[0];
+
+  const waitingId = waiting?.id;
+
+  // The agent waits for the operator while a prompt is open. The sound plays once, in full.
+  useEffect(() => {
+    if (!waitingId) return;
+    playAlert();
+  }, [waitingId]);
 
   const instruction =
     forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
@@ -772,7 +782,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const noModel = providersRead && !models.length;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col overflow-hidden">
       <header className="flex items-center gap-2 border-b border-nb-border/60 px-3 py-2">
         <LogoMark size={20} />
         <div className="min-w-0 flex-1">
@@ -788,6 +798,15 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           {t('auth.signOut')}
         </button>
       </header>
+      {waiting ? (
+        <div
+          role="alert"
+          className="flex items-center gap-2.5 bg-amber-400 px-3 py-2.5 text-sm font-semibold text-black">
+          <span aria-hidden className="size-2.5 shrink-0 animate-pulse rounded-full bg-black" />
+          <span className="min-w-0 flex-1">{alertLine(waiting.kind)}</span>
+          <span className="shrink-0 text-xs font-medium">Agent paused</span>
+        </div>
+      ) : null}
       <PanelTabs
         tab={tab}
         onTab={setTab}
@@ -797,91 +816,95 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         <PayloadsTab forms={forms} onUse={loadPayload} />
       ) : (
         <div role="tabpanel" id="nb-panel-fill" aria-labelledby="nb-tab-fill" className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-3">
-            <section
-              className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm"
-              onDragOver={e => e.preventDefault()}
-              onDrop={e => {
-                e.preventDefault();
-                void onUploadFiles(e.dataTransfer.files);
-              }}>
-              <div className="flex items-center justify-between gap-2">
-                <label htmlFor="nb-details" className="text-sm font-semibold text-nb-fg">
-                  My details
-                </label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  accept=".json,.xml,.txt,.csv,.pdf,image/*,application/pdf,application/json,text/xml,text/plain,text/csv"
-                  className="sr-only"
-                  onChange={e => void onUploadFiles(e.target.files)}
-                />
-                <button
-                  type="button"
-                  title="Optional: build the details from PDFs, images or text files (up to 4 MB each)"
-                  onClick={() => (extracting ? extractAbort.current?.abort() : fileInputRef.current?.click())}
-                  className="flex items-center gap-1.5 rounded-lg border border-nb-border bg-nb-bg px-2.5 py-1 text-xs font-medium text-nb-fg transition-colors hover:border-nb-accent">
-                  {extracting ? <SpinnerIcon size={14} className="animate-spin" /> : <UploadIcon size={14} />}
-                  {extracting ? 'Extracting… Cancel' : 'Extract from files'}
-                </button>
-              </div>
-              <textarea
-                id="nb-details"
-                spellCheck={false}
-                placeholder="Paste your details as JSON or XML, or extract them from files."
-                value={details}
-                disabled={extracting}
-                onChange={e => saveDetails(e.target.value)}
-                className="min-h-[96px] flex-1 resize-none rounded-xl border border-nb-border bg-nb-bg p-3 font-mono text-xs leading-relaxed text-nb-fg outline-none focus:border-nb-accent disabled:opacity-60"
-              />
-              {detailsError ? (
-                <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300" role="alert">
-                  {detailsError}
-                </p>
-              ) : null}
-            </section>
-
-            <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm">
-              <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
-              {noModel ? (
-                <p className="text-xs text-amber-700 dark:text-amber-300">
-                  {t('composer.needModel')}{' '}
+          <div className="flex min-h-0 flex-1 snap-y snap-proximity flex-col gap-2.5 overflow-y-auto scroll-smooth p-3">
+            <div className="flex min-h-full shrink-0 flex-col gap-2.5">
+              <section
+                className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm"
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => {
+                  e.preventDefault();
+                  void onUploadFiles(e.dataTransfer.files);
+                }}>
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="nb-details" className="text-sm font-semibold text-nb-fg">
+                    My details
+                  </label>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept=".json,.xml,.txt,.csv,.pdf,image/*,application/pdf,application/json,text/xml,text/plain,text/csv"
+                    className="sr-only"
+                    onChange={e => void onUploadFiles(e.target.files)}
+                  />
                   <button
                     type="button"
-                    className="underline"
-                    onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })}>
-                    {t('composer.setUpModel')}
+                    title="Optional: build the details from PDFs, images or text files (up to 4 MB each)"
+                    onClick={() => (extracting ? extractAbort.current?.abort() : fileInputRef.current?.click())}
+                    className="flex items-center gap-1.5 rounded-lg border border-nb-border bg-nb-bg px-2.5 py-1 text-xs font-medium text-nb-fg transition-colors hover:border-nb-accent">
+                    {extracting ? <SpinnerIcon size={14} className="animate-spin" /> : <UploadIcon size={14} />}
+                    {extracting ? 'Extracting… Cancel' : 'Extract from files'}
                   </button>
-                </p>
-              ) : null}
-              {active ? (
-                <button
-                  type="button"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-nb-border bg-nb-bg px-3 py-2.5 text-sm font-semibold text-nb-fg"
-                  onClick={() =>
-                    state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
-                  }>
-                  Stop
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!client || !model}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-nb-accent px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
-                  onClick={() => void runAgent()}>
-                  Run agent to fill form
-                </button>
-              )}
-              {state.error ? (
-                <p className="text-xs text-red-700 dark:text-red-300">
-                  {state.error in en ? t(state.error as MessageKey) : state.error}
-                </p>
-              ) : null}
-            </section>
+                </div>
+                <textarea
+                  id="nb-details"
+                  spellCheck={false}
+                  placeholder="Paste your details as JSON or XML, or extract them from files."
+                  value={details}
+                  disabled={extracting}
+                  onChange={e => saveDetails(e.target.value)}
+                  className="min-h-[96px] flex-1 resize-none rounded-xl border border-nb-border bg-nb-bg p-3 font-mono text-xs leading-relaxed text-nb-fg outline-none focus:border-nb-accent disabled:opacity-60"
+                />
+                {detailsError ? (
+                  <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300" role="alert">
+                    {detailsError}
+                  </p>
+                ) : null}
+              </section>
+
+              <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm">
+                <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
+                {noModel ? (
+                  <p className="text-xs text-amber-700 dark:text-amber-300">
+                    {t('composer.needModel')}{' '}
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() =>
+                        void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })
+                      }>
+                      {t('composer.setUpModel')}
+                    </button>
+                  </p>
+                ) : null}
+                {active ? (
+                  <button
+                    type="button"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-nb-border bg-nb-bg px-3 py-2.5 text-sm font-semibold text-nb-fg"
+                    onClick={() =>
+                      state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
+                    }>
+                    Stop
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!client || !model}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-nb-accent px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
+                    onClick={() => void runAgent()}>
+                    Run agent to fill form
+                  </button>
+                )}
+                {state.error ? (
+                  <p className="text-xs text-red-700 dark:text-red-300">
+                    {state.error in en ? t(state.error as MessageKey) : state.error}
+                  </p>
+                ) : null}
+              </section>
+            </div>
 
             {runEntries.length || state.streaming ? (
-              <div className="flex h-40 shrink-0 flex-col">
+              <div className="flex max-h-80 shrink-0 snap-end flex-col">
                 <Transcript
                   entries={runEntries}
                   streaming={state.streaming}

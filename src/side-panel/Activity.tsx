@@ -94,7 +94,7 @@ export function Activity({ rows, phase, start, end }: { rows: ToolRow[]; phase?:
         <div className="flex items-center gap-1.5 py-0.5 text-nb-muted">{status}</div>
       )}
       {open && rows.length ? (
-        <ul className="flex flex-col gap-0.5 rounded-xl border border-nb-border bg-nb-bg px-2.5 py-1.5 text-xs shadow-sm">
+        <ul className="flex flex-col rounded-xl border border-nb-border bg-nb-bg px-2.5 py-1.5 text-xs leading-snug shadow-sm">
           {rows.map(row => (
             <Row key={row.toolCallId} row={row} />
           ))}
@@ -114,7 +114,7 @@ function Row({ row }: { row: ToolRow }) {
       <button
         type="button"
         aria-expanded={open}
-        className="flex items-start gap-1.5 rounded-md px-1 py-0.5 text-left hover:bg-nb-surface"
+        className="flex items-start gap-1.5 rounded-md px-1 py-px text-left hover:bg-nb-surface"
         onClick={() => setOpen(o => !o)}>
         <span aria-hidden className={`w-3 shrink-0 text-center font-semibold ${TONES[row.status]}`}>
           {ICONS[row.status]}
@@ -132,16 +132,16 @@ function Row({ row }: { row: ToolRow }) {
         <img
           src={row.thumbnail}
           alt={t('act.thumbnail')}
-          className="ml-5 mt-0.5 h-16 w-auto self-start rounded-md border border-nb-border"
+          className="ml-5 h-16 w-auto self-start rounded-md border border-nb-border"
         />
       ) : null}
       {line.details.map(d => (
-        <span key={d} className="ml-5 text-[11px] text-nb-muted">
+        <span key={d} className="ml-5 text-[11px] leading-tight text-nb-muted">
           {d}
         </span>
       ))}
       {open ? (
-        <div className="ml-5 flex flex-col gap-1 py-1">
+        <div className="ml-5 flex flex-col gap-0.5 py-0.5">
           {row.args !== undefined ? <Detail title={t('act.arguments')} value={maskArgs(row.args)} /> : null}
           {result?.receipt ? <Detail title={t('act.result')} value={result.receipt} /> : null}
           {result?.error?.hint ? <Detail title={t('act.hint')} value={result.error.hint} /> : null}
@@ -155,7 +155,7 @@ function Detail({ title, value }: { title: string; value: unknown }) {
   return (
     <div>
       <span className="text-nb-muted">{title}</span>
-      <pre className="whitespace-pre-wrap break-words rounded-md bg-nb-surface p-1.5 font-mono text-[11px]">
+      <pre className="whitespace-pre-wrap break-words rounded-md bg-nb-surface px-1.5 py-1 font-mono text-[11px] leading-snug">
         {typeof value === 'string' ? value : JSON.stringify(value, null, 1)}
       </pre>
     </div>

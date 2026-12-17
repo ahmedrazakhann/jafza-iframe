@@ -108,10 +108,10 @@ export function Transcript({
   // shows its answer's line until the run stops.
   const settledBefore = working ? items.findLastIndex(i => i.kind === 'user') + 1 : items.length;
   return (
-    <div className="relative min-h-0 flex-1">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       <div
         ref={scroller}
-        className="h-full overflow-y-auto p-4"
+        className="min-h-0 flex-1 overflow-y-auto py-1"
         onScroll={e => {
           const el = e.currentTarget;
           setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 40);

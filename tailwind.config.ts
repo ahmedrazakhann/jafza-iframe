@@ -42,6 +42,16 @@ export default {
           'monospace',
         ],
       },
+      // A card rising from the bottom edge of the panel, easing out like a bottom sheet.
+      keyframes: {
+        'card-up': {
+          from: { transform: 'translateY(56px)', opacity: '0' },
+          to: { transform: 'translateY(0)', opacity: '1' },
+        },
+      },
+      animation: {
+        'card-up': 'card-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both',
+      },
       boxShadow: {
         soft: '0 1px 2px rgb(var(--nb-shadow) / 0.06), 0 8px 24px rgb(var(--nb-shadow) / 0.08)',
         pop: '0 2px 6px rgb(var(--nb-shadow) / 0.08), 0 16px 40px rgb(var(--nb-shadow) / 0.16)',

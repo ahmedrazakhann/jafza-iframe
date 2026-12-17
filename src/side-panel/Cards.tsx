@@ -49,7 +49,7 @@ function Frame({
       tabIndex={0}
       aria-label={title}
       onKeyDown={onKeyDown}
-      className={`flex flex-col gap-2 rounded-2xl border-2 ${border} bg-nb-bg p-3.5 text-sm shadow-pop focus:outline-none focus:ring-2 focus:ring-nb-accent/40`}>
+      className={`flex flex-col gap-2 rounded-2xl border-2 ${border} pointer-events-auto bg-nb-bg p-3.5 text-sm shadow-pop focus:outline-none focus:ring-2 focus:ring-nb-accent/40 motion-safe:animate-card-up`}>
       <div className="flex items-center gap-2">
         <span aria-hidden className={`h-4 w-1 shrink-0 rounded-full ${bar}`} />
         <h2 className="font-semibold">{title}</h2>
@@ -295,7 +295,8 @@ function SaveFileCard({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unkn
 export function Cards({ prompts, answer }: { prompts: OpenPrompt[]; answer: (id: string, a: unknown) => void }) {
   if (!prompts.length) return null;
   return (
-    <div className="flex flex-col gap-2 px-2 pb-2">
+    // The cards float over the bottom of the panel, so the page behind them keeps its size and scroll position.
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex max-h-[85%] flex-col gap-2 overflow-y-auto px-2 pb-2">
       {prompts.map(p => {
         const reply = (a: unknown) => answer(p.id, a);
         switch (p.kind) {
