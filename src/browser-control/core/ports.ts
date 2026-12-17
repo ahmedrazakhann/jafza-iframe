@@ -1,5 +1,6 @@
 // The host interfaces the core works through. Core code never imports Puppeteer or chrome.*; host/ implements these for
 // the Chrome extension, and unit tests implement them with recorded payloads.
+import type { AskField } from '../protocol/schemas';
 
 /** A CDP session: undefined is the tab's root session. */
 export type SessionId = string | undefined;
@@ -169,6 +170,8 @@ export interface AskRequest {
   tabId: number;
   kind: 'takeover' | 'input';
   message: string;
+  /** Values to collect at once (kind "input"); the answer's data is then a JSON object from name to value. */
+  fields?: AskField[];
   origin: string;
 }
 

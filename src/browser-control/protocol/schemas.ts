@@ -182,12 +182,26 @@ export const UploadArgsSchema = z.strictObject({
     .optional(),
 });
 
-export const AskUserArgsSchema = z.strictObject({
-  tabId: readCommon.tabId,
-  message: z.string().min(1).max(2000),
-  kind: z.enum(['takeover', 'input']),
-  timeoutMs: z.number().int().min(1000).max(900_000).optional(),
+/** One value `ask_user` collects: its label, how it is typed, and for a choice the allowed options. */
+export const AskFieldSchema = z.strictObject({
+  name: z.string().min(1).max(120),
+  type: z.enum(['text', 'number', 'date', 'select']).optional(),
+  options: z.array(z.string().min(1).max(200)).min(1).max(100).optional(),
 });
+
+export const AskUserArgsSchema = z
+  .strictObject({
+    tabId: readCommon.tabId,
+    message: z.string().min(1).max(2000),
+    kind: z.enum(['takeover', 'input']),
+    /** For kind "input": every value needed now, asked at once. The answer is a JSON object from name to value. */
+    fields: z.array(AskFieldSchema).min(1).max(40).optional(),
+    timeoutMs: z.number().int().min(1000).max(900_000).optional(),
+  })
+  .refine(a => !a.fields || a.kind === 'input', { message: 'fields need kind "input"' })
+  .refine(a => !a.fields || new Set(a.fields.map(f => f.name)).size === a.fields.length, {
+    message: 'field names must be different',
+  });
 
 export type Target = z.infer<typeof TargetSchema>;
 export type RefTarget = z.infer<typeof RefTargetSchema>;
@@ -210,6 +224,7 @@ export type NavigateArgs = z.infer<typeof NavigateArgsSchema>;
 export type TabsArgs = z.infer<typeof TabsArgsSchema>;
 export type HandleDialogArgs = z.infer<typeof HandleDialogArgsSchema>;
 export type UploadArgs = z.infer<typeof UploadArgsSchema>;
+export type AskField = z.infer<typeof AskFieldSchema>;
 export type AskUserArgs = z.infer<typeof AskUserArgsSchema>;
 
 export function isRefTarget(target: Target): target is RefTarget {

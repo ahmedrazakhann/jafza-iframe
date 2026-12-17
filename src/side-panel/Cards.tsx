@@ -186,44 +186,120 @@ function TakeoverCard({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unkn
   );
 }
 
+export interface InputField {
+  name: string;
+  type: 'text' | 'number' | 'date' | 'select';
+  options: string[];
+}
+
+/** The fields of an ask_user question, from the card's data: only well-formed ones, with a type and options. */
+export function inputFields(data: Record<string, unknown>): InputField[] {
+  if (!Array.isArray(data.fields)) return [];
+  return data.fields.flatMap((raw: unknown) => {
+    const f = (raw ?? {}) as { name?: unknown; type?: unknown; options?: unknown };
+    const name = typeof f.name === 'string' ? plain(f.name) : '';
+    if (!name) return [];
+    const options = Array.isArray(f.options) ? f.options.map(plain).filter(Boolean) : [];
+    const type = options.length ? 'select' : f.type === 'number' || f.type === 'date' ? f.type : 'text';
+    return [{ name, type, options }];
+  });
+}
+
+/** Why a value cannot be sent for its field, or null when it can. */
+export function fieldError(field: InputField, value: string): string | null {
+  const v = value.trim();
+  if (!v) return 'Required';
+  if (field.type === 'number' && !Number.isFinite(Number(v))) return 'Enter a number';
+  if (field.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))))
+    return 'Enter a valid date';
+  if (field.type === 'select' && !field.options.includes(v)) return 'Choose one of the options';
+  return null;
+}
+
+const fieldClass = (bad: boolean) =>
+  `min-w-0 rounded-lg border bg-nb-bg px-2 py-1 text-sm text-nb-fg focus:outline-none focus:ring-2 focus:ring-nb-accent/25 ${bad ? 'border-red-500' : 'border-nb-border focus:border-nb-accent'}`;
+
 function InputCard({ prompt, answer }: { prompt: OpenPrompt; answer: (a: unknown) => void }) {
   const d = prompt.data;
-  const [value, setValue] = useState('');
+  const fields = inputFields(d);
+  const grouped = fields.length > 0;
+  const [values, setValues] = useState<string[]>(() => (grouped ? fields.map(() => '') : ['']));
+  const [tried, setTried] = useState(false);
   /** An answer that looks like a card number is held once, with the composer's warning. */
   const [held, setHeld] = useState<string | null>(null);
   const site = plain(d.site);
+  const errors = grouped ? fields.map((f, i) => fieldError(f, values[i] ?? '')) : [];
+  // Grouped, the answer is a JSON object from each field's name to its value, so nothing is parsed from text.
+  const text = grouped
+    ? JSON.stringify(Object.fromEntries(fields.map((f, i) => [f.name, (values[i] ?? '').trim()])))
+    : values[0]!;
+  const setAt = (i: number, v: string) => setValues(all => all.map((old, j) => (j === i ? v : old)));
   return (
     <Frame title={t('card.input.title')} tone="agent">
       <blockquote className="border-l-2 border-nb-sky pl-2">{plain(d.message)}</blockquote>
       <Line muted>{t('card.onSite', { site: site || t('card.noSite') })}</Line>
-      <Line muted>{t('card.input.noSecrets')}</Line>
-      {held !== null && held === value ? (
+      {held !== null && held === text ? (
         <p role="alert" className="text-xs text-amber-700 dark:text-amber-300">
           {t('composer.cardWarning')} {t('card.input.sendAgain')}
         </p>
       ) : null}
       <form
-        className="flex gap-2"
+        className="flex flex-col gap-2"
         onSubmit={e => {
           e.preventDefault();
-          if (held !== value && containsCardNumber(value)) {
-            setHeld(value);
+          if (errors.some(Boolean)) {
+            setTried(true);
             return;
           }
-          answer({ outcome: 'continue', data: value });
+          if (held !== text && containsCardNumber(text)) {
+            setHeld(text);
+            return;
+          }
+          answer({ outcome: 'continue', data: text });
         }}>
-        <input
-          aria-label={t('card.input.answer')}
-          value={value}
-          onChange={e => setValue(e.target.value)}
-          className="min-w-0 flex-1 rounded-lg border border-nb-border bg-nb-bg px-2 py-1 text-sm focus:border-nb-accent focus:outline-none focus:ring-2 focus:ring-nb-accent/25"
-        />
-        <button type="submit" className={primary}>
-          {t('composer.send')}
-        </button>
-        <button type="button" className={secondary} onClick={() => answer({ outcome: 'cancel' })}>
-          {t('card.input.skip')}
-        </button>
+        {grouped ? (
+          fields.map((f, i) => (
+            <label key={f.name} className="flex flex-col gap-1 text-xs text-nb-muted">
+              {f.name}
+              {f.type === 'select' ? (
+                <select
+                  value={values[i]}
+                  onChange={e => setAt(i, e.target.value)}
+                  className={fieldClass(tried && !!errors[i])}>
+                  <option value="">Choose…</option>
+                  {f.options.map(o => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={f.type}
+                  value={values[i]}
+                  onChange={e => setAt(i, e.target.value)}
+                  className={fieldClass(tried && !!errors[i])}
+                />
+              )}
+              {tried && errors[i] ? <span className="text-red-700 dark:text-red-300">{errors[i]}</span> : null}
+            </label>
+          ))
+        ) : (
+          <input
+            aria-label={t('card.input.answer')}
+            value={values[0]}
+            onChange={e => setAt(0, e.target.value)}
+            className={fieldClass(false)}
+          />
+        )}
+        <div className="flex gap-2">
+          <button type="submit" className={primary}>
+            {t('composer.send')}
+          </button>
+          <button type="button" className={secondary} onClick={() => answer({ outcome: 'cancel' })}>
+            {t('card.input.skip')}
+          </button>
+        </div>
       </form>
     </Frame>
   );

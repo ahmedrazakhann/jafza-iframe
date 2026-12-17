@@ -60,9 +60,8 @@ describe('cards', () => {
     expect(html).toContain('This site is set to always ask.');
   });
 
-  it('the input card warns about secrets and names the tab’s real site', () => {
+  it('the input card names the tab’s real site', () => {
     const html = render(card('ask-input', { message: 'Which account?', site: 'bank.example' }));
-    expect(html).toContain('Don&#x27;t type passwords, card numbers or codes here.');
     expect(html).toContain('on bank.example');
   });
 

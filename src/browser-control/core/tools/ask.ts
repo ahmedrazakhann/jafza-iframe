@@ -24,6 +24,7 @@ export async function askUser(ctx: ToolContext, args: AskUserArgs): Promise<Tool
     tabId: tab.tabId,
     kind: args.kind,
     message: args.message,
+    ...(args.fields ? { fields: args.fields } : {}),
     origin,
   };
   // While the person works in the page, the layer sends no input to the tab.

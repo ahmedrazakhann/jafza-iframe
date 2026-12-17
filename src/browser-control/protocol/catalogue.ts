@@ -173,7 +173,7 @@ export const TOOL_SPECS: ToolSpec[] = [
   {
     name: 'ask_user',
     description:
-      'Hand a step to the user (a login, a CAPTCHA, a one-time code) and wait until they continue or cancel. "input" asks for a short typed answer.',
+      'Hand a step to the user (a login, a CAPTCHA, a one-time code) and wait until they continue or cancel. "input" asks for a short typed answer; to ask for several values at once, list them in `fields` and the answer is a JSON object from each name to its value.',
     args: AskUserArgsSchema,
     readOnly: false,
     capability: 'human',

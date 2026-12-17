@@ -164,7 +164,6 @@
   "card.takeover.title": "Please do this step yourself",
   "card.takeover.secrets": "Check the address before you enter a password or a code.",
   "card.input.title": "The agent asks:",
-  "card.input.noSecrets": "Don't type passwords, card numbers or codes here. What you type is sent to the model.",
   "card.input.answer": "Your answer",
   "card.input.skip": "Skip",
   "composer.cardWarning": "This looks like a card number. What you send here goes to the model provider.",

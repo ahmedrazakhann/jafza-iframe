@@ -478,7 +478,7 @@ export class RunManager {
       const answer = await this.broker.open<{ outcome: string; data?: string }>(
         conversationId,
         kind,
-        { message: request.message, site: request.site },
+        { message: request.message, fields: request.fields, site: request.site },
         new AbortController().signal,
         { tabId },
       );
