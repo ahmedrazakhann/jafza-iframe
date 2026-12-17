@@ -228,3 +228,36 @@ export function Logo({ height = 28, className = '' }: { height?: number; classNa
     </span>
   );
 }
+
+/** Upload: an arrow rising out of a tray. */
+export const UploadIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 16V4" />
+    <path d="M7 9l5-5 5 5" />
+    <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+  </Svg>
+);
+
+/** Play: a triangle, for starting a run. */
+export const PlayIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 4.5v15l12-7.5z" />
+  </Svg>
+);
+
+/** Braces: the extracted JSON details. */
+export const BracesIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 4C6 4 5 5 5 7v2c0 1.5-.8 2.5-2 3 1.2.5 2 1.500 2 3v2c0 2 1 3 3 3" />
+    <path d="M16 4c2 0 3 1 3 3v2c0 1.500.8 2.500 2 3-1.200.5-2 1.500-2 3v2c0 2-1 3-3 3" />
+  </Svg>
+);
+
+/** Sliders: the agent instruction. */
+export const SlidersIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+    <circle cx="16" cy="7" r="2" />
+    <circle cx="8" cy="17" r="2" />
+  </Svg>
+);

@@ -643,7 +643,7 @@ import { RunBar } from './RunControls';
 import type { MessageKey } from '@src/ui/i18n';
 import en from '@src/ui/locales/en.json';
 import { installTestHook } from './test-hook';
-import { LogoMark } from '@src/ui/icons';
+import { LogoMark, SpinnerIcon, UploadIcon } from '@src/ui/icons';
 import { composeRunText } from './forms';
 import type { User } from './auth';
 import type { FormPayload } from './forms';
@@ -672,6 +672,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const [detailsError, setDetailsError] = useState('');
   const [extracting, setExtracting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const extractAbort = useRef<AbortController | null>(null);
   const forms = useForms();
   const [tab, setTab] = useState<PanelTab>('fill');
   const [instructionId, setInstructionId] = useState<number | null>(readInstructionId);
@@ -707,6 +708,9 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   );
   const model = pickModel(models, settings.defaultModel);
   const active = isActive(state.status);
+  // Only the current run is shown, without the prompt the panel sent: earlier chat history and the user message stay hidden.
+  const lastUser = state.entries.map(e => e.kind).lastIndexOf('user');
+  const runEntries = state.entries.slice(lastUser + 1);
 
   const instruction =
     forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
@@ -731,11 +735,14 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
     if (!files.length || extracting) return;
     setExtracting(true);
     setDetailsError('');
-    const result = await detailsFromUpload(files);
+    const abort = new AbortController();
+    extractAbort.current = abort;
+    const result = await detailsFromUpload(files, abort.signal);
+    extractAbort.current = null;
     setExtracting(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (!result.ok) {
-      setDetailsError(result.error);
+      if (!result.canceled) setDetailsError(result.error);
       return;
     }
     saveDetails(result.details);
@@ -790,92 +797,103 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         <PayloadsTab forms={forms} onUse={loadPayload} />
       ) : (
         <div role="tabpanel" id="nb-panel-fill" aria-labelledby="nb-tab-fill" className="flex min-h-0 flex-1 flex-col">
-          <section className="flex flex-col gap-2 border-b border-nb-border/60 p-3">
-            <label htmlFor="nb-details" className="text-xs font-semibold uppercase tracking-wide text-nb-muted">
-              My details v2
-            </label>
-            <p className="text-xs text-nb-muted">
-              Upload document(s) to build My details JSON. Then Run — the agent matches the JSON to the live page.
-            </p>
-            <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept=".json,.xml,.txt,.csv,.pdf,image/*,application/pdf,application/json,text/xml,text/plain,text/csv"
-                className="sr-only"
-                onChange={e => void onUploadFiles(e.target.files)}
-              />
-              <button
-                type="button"
-                disabled={extracting}
-                className="rounded-lg border border-nb-border bg-nb-surface px-3 py-1.5 text-xs font-semibold text-nb-fg disabled:opacity-40"
-                onClick={() => fileInputRef.current?.click()}>
-                {extracting ? 'Extracting…' : 'Upload & extract'}
-              </button>
-            </div>
-            <textarea
-              id="nb-details"
-              spellCheck={false}
-              placeholder="Paste your details here"
-              value={details}
-              onChange={e => saveDetails(e.target.value)}
-              className="min-h-[140px] resize-y rounded-lg border border-nb-border bg-nb-bg p-2 font-mono text-xs text-nb-fg outline-none focus:border-nb-accent"
-            />
-            {detailsError ? (
-              <p className="text-xs text-red-700 dark:text-red-300" role="alert">
-                {detailsError}
-              </p>
-            ) : null}
-            {noModel ? (
-              <p className="text-xs text-amber-700 dark:text-amber-300">
-                {t('composer.needModel')}{' '}
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-3">
+            <section
+              className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm"
+              onDragOver={e => e.preventDefault()}
+              onDrop={e => {
+                e.preventDefault();
+                void onUploadFiles(e.dataTransfer.files);
+              }}>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="nb-details" className="text-sm font-semibold text-nb-fg">
+                  My details
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".json,.xml,.txt,.csv,.pdf,image/*,application/pdf,application/json,text/xml,text/plain,text/csv"
+                  className="sr-only"
+                  onChange={e => void onUploadFiles(e.target.files)}
+                />
                 <button
                   type="button"
-                  className="underline"
-                  onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })}>
-                  {t('composer.setUpModel')}
+                  title="Optional: build the details from PDFs, images or text files (up to 4 MB each)"
+                  onClick={() => (extracting ? extractAbort.current?.abort() : fileInputRef.current?.click())}
+                  className="flex items-center gap-1.5 rounded-lg border border-nb-border bg-nb-bg px-2.5 py-1 text-xs font-medium text-nb-fg transition-colors hover:border-nb-accent">
+                  {extracting ? <SpinnerIcon size={14} className="animate-spin" /> : <UploadIcon size={14} />}
+                  {extracting ? 'Extracting… Cancel' : 'Extract from files'}
                 </button>
-              </p>
+              </div>
+              <textarea
+                id="nb-details"
+                spellCheck={false}
+                placeholder="Paste your details as JSON or XML, or extract them from files."
+                value={details}
+                disabled={extracting}
+                onChange={e => saveDetails(e.target.value)}
+                className="min-h-[96px] flex-1 resize-none rounded-xl border border-nb-border bg-nb-bg p-3 font-mono text-xs leading-relaxed text-nb-fg outline-none focus:border-nb-accent disabled:opacity-60"
+              />
+              {detailsError ? (
+                <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300" role="alert">
+                  {detailsError}
+                </p>
+              ) : null}
+            </section>
+
+            <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm">
+              <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
+              {noModel ? (
+                <p className="text-xs text-amber-700 dark:text-amber-300">
+                  {t('composer.needModel')}{' '}
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })}>
+                    {t('composer.setUpModel')}
+                  </button>
+                </p>
+              ) : null}
+              {active ? (
+                <button
+                  type="button"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-nb-border bg-nb-bg px-3 py-2.5 text-sm font-semibold text-nb-fg"
+                  onClick={() =>
+                    state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
+                  }>
+                  Stop
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!client || !model}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-nb-accent px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
+                  onClick={() => void runAgent()}>
+                  Run agent to fill form
+                </button>
+              )}
+              {state.error ? (
+                <p className="text-xs text-red-700 dark:text-red-300">
+                  {state.error in en ? t(state.error as MessageKey) : state.error}
+                </p>
+              ) : null}
+            </section>
+
+            {runEntries.length || state.streaming ? (
+              <div className="flex h-40 shrink-0 flex-col">
+                <Transcript
+                  entries={runEntries}
+                  streaming={state.streaming}
+                  live={
+                    state.status === 'running' || state.status === 'awaiting_user'
+                      ? { startedAt: state.startedAt, waiting: state.status === 'awaiting_user' }
+                      : undefined
+                  }
+                />
+              </div>
             ) : null}
-            {active ? (
-              <button
-                type="button"
-                className="rounded-lg border border-nb-border bg-nb-surface px-3 py-2 text-sm font-semibold text-nb-fg"
-                onClick={() =>
-                  state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
-                }>
-                Stop
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!client || !model}
-                className="rounded-lg bg-nb-accent px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"
-                onClick={() => void runAgent()}>
-                Run agent to fill form
-              </button>
-            )}
-            {state.error ? (
-              <p className="text-xs text-red-700 dark:text-red-300">
-                {state.error in en ? t(state.error as MessageKey) : state.error}
-              </p>
-            ) : null}
-          </section>
-          {state.entries.length || state.streaming ? (
-            <Transcript
-              entries={state.entries}
-              streaming={state.streaming}
-              live={
-                state.status === 'running' || state.status === 'awaiting_user'
-                  ? { startedAt: state.startedAt, waiting: state.status === 'awaiting_user' }
-                  : undefined
-              }
-            />
-          ) : (
-            <div className="flex-1" />
-          )}
+          </div>
         </div>
       )}
       <Cards
