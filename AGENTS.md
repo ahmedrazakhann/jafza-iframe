@@ -2,6 +2,94 @@
 
 This file provides guidance to AI coding assistants (e.g., Claude Code, GitHub Copilot, Cursor) when working with this repository.
 
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 0. Keep Chat Replies Short and Simple
+
+**Applies to every reply you write in chat - this session and any other Claude session in VS Code.**
+
+- Answer in as few words as the question allows. Simple wording over precise-sounding wording.
+- Lead with the answer. No preamble, no restating the question, no summary of what you just did unless asked.
+- Don't explain reasoning, alternatives, or caveats unless they change what the user should do.
+- Use prose or a short list. Skip tables, headings and structure for anything small.
+- Long output is only for something the user asked to be long (a plan, a report, a file).
+
+This is about the chat text only. It does not license shortcuts in the code or skipping verification.
+
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" â†’ "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" â†’ "Write a test that reproduces it, then make it pass"
+- "Refactor X" â†’ "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] â†’ verify: [check]
+2. [Step] â†’ verify: [check]
+3. [Step] â†’ verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+## 5. Fix at the Narrowest Level
+
+**Find the one thing causing the symptom. Change that. Nothing around it.**
+
+When fixing a bug:
+- Identify the exact element/value producing the symptom before editing. Verify it against a distinguishing detail - don't change the first plausible match.
+- Fix the cause, not the mechanism around it. If two things don't line up, equalize the thing that differs - don't rebuild the layout they sit in.
+- Extend what's already there. A rule that is *almost* right usually needs one more property, not a restructure.
+- Reuse the idiom already in the file or package. Don't add a shared variant/abstraction to serve one call site.
+- Confirm the mechanism actually applies before shipping it. A rule that silently does nothing is worse than no change.
+
+Red flag: if the fix requires restructuring a shared component, you are probably at the wrong level. Step back and find the narrower change.
+
+## 6. Code Comments
+Do not bloat code with too much comments
+
 ## Project Overview
 
 This repository is the next version of Nanobrowser, an AI web automation Chrome extension, rebuilt from the ground up. It has two parts:

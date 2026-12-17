@@ -59,10 +59,7 @@ function mergePayloads(backend: FormPayload[], local: FormPayload[]): FormPayloa
 export async function loadForms(): Promise<FormsState> {
   const local = await loadLocalPayloads();
   try {
-    const [backend, instructionsRes] = await Promise.all([
-      loadBackendPayloads(),
-      api.get('/api/agent-instructions'),
-    ]);
+    const [backend, instructionsRes] = await Promise.all([loadBackendPayloads(), api.get('/api/agent-instructions')]);
     const instructions = rows((instructionsRes.data as { data?: unknown } | null)?.data).map(r => ({
       id: Number(r.id),
       name: text(r.name),

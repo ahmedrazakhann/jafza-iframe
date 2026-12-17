@@ -13,6 +13,7 @@
     "postinstall": "wxt prepare",
     "dev": "wxt",
     "build": "wxt build",
+    "build:dev": "wxt build --mode dev",
     "zip": "wxt zip",
     "test": "vitest run",
     "type-check": "wxt prepare && tsc --noEmit",

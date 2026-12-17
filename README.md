@@ -53,21 +53,12 @@ After a new `pnpm build`, click the reload icon on the extension's card in `chro
 
 ## 4. Choose the backend
 
-By default the extension talks to the production backend:
+The backend URL is baked in at build time from an env file:
 
-```
-https://backend-chrome-plugin.gptglow.com
-```
+- `pnpm dev` and `pnpm build` use `.env.local`: `http://localhost:3333`.
+- `pnpm build:dev` uses `.env.dev`: `https://backend-chrome-plugin.gptglow.com`.
 
-To use a backend running on your computer, make a file called `.env.local` in the project folder (it is not committed):
-
-```bash
-WXT_BACKEND_URL=http://localhost:3333
-```
-
-Then run `pnpm dev` or `pnpm build` again. The URL is baked in at build time, so change it, rebuild, and reload the extension.
-
-To go back to production, delete the line and rebuild.
+Change the URL in the file, rebuild, and reload the extension.
 
 ### What the backend must provide
 

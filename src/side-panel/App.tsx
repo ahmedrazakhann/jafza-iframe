@@ -647,22 +647,16 @@ import { LogoMark } from '@src/ui/icons';
 import { composeRunText } from './forms';
 import type { User } from './auth';
 import type { FormPayload } from './forms';
-import { InstructionPicker, PanelTabs, PayloadPicker, PayloadsTab, useForms } from './FormsTab';
+import { InstructionPicker, PanelTabs, PayloadsTab, useForms } from './FormsTab';
 import type { PanelTab } from './FormsTab';
 import { detailsFromUpload } from './extract-details';
 
 const NO_PROVIDERS: ProviderConfig[] = [];
 const DETAILS_KEY = 'nb_form_details_text';
 const INSTRUCTION_KEY = 'nb_form_instruction_id';
-const PAYLOAD_KEY = 'nb_form_payload_id';
 
 function readInstructionId(): number | null {
   const id = Number(localStorage.getItem(INSTRUCTION_KEY));
-  return id > 0 ? id : null;
-}
-
-function readPayloadId(): number | null {
-  const id = Number(localStorage.getItem(PAYLOAD_KEY));
   return id > 0 ? id : null;
 }
 
@@ -681,7 +675,6 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const forms = useForms();
   const [tab, setTab] = useState<PanelTab>('fill');
   const [instructionId, setInstructionId] = useState<number | null>(readInstructionId);
-  const [payloadId, setPayloadId] = useState<number | null>(readPayloadId);
 
   useEffect(() => void setLanguage(settings.uiLanguage), [settings.uiLanguage]);
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
@@ -717,17 +710,9 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
 
   const instruction =
     forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
-  const payload =
-    forms.state.status === 'ready' ? (forms.state.payloads.find(item => item.id === payloadId) ?? null) : null;
-
   const chooseInstruction = (id: number | null) => {
     setInstructionId(id);
     localStorage.setItem(INSTRUCTION_KEY, String(id ?? ''));
-  };
-
-  const choosePayload = (id: number | null) => {
-    setPayloadId(id);
-    localStorage.setItem(PAYLOAD_KEY, String(id ?? ''));
   };
 
   const saveDetails = (text: string) => {
@@ -737,7 +722,6 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   };
 
   const loadPayload = (row: FormPayload) => {
-    choosePayload(row.id);
     saveDetails(row.payloadSchema);
     setTab('fill');
   };
@@ -747,11 +731,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
     if (!files.length || extracting) return;
     setExtracting(true);
     setDetailsError('');
-    // Payload example is optional — a soft template when you have one similar form JSON.
-    const result = await detailsFromUpload(files, {
-      exampleSchema: payload?.payloadSchema,
-      formName: payload?.name,
-    });
+    const result = await detailsFromUpload(files);
     setExtracting(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (!result.ok) {
@@ -815,10 +795,8 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
               My details v2
             </label>
             <p className="text-xs text-nb-muted">
-              Upload document(s) to build My details JSON (shared form pattern, adapted per document). Optionally pick a
-              similar payload as a soft example. Then Run — the agent matches JSON to the live page.
+              Upload document(s) to build My details JSON. Then Run — the agent matches the JSON to the live page.
             </p>
-            <PayloadPicker forms={forms} value={payloadId} onChange={choosePayload} />
             <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
             <div className="flex flex-wrap items-center gap-2">
               <input
