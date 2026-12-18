@@ -816,7 +816,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
         <PayloadsTab forms={forms} onUse={loadPayload} />
       ) : (
         <div role="tabpanel" id="nb-panel-fill" aria-labelledby="nb-tab-fill" className="flex min-h-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 snap-y snap-proximity flex-col gap-2.5 overflow-y-auto scroll-smooth p-3">
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto scroll-smooth p-3">
             <div className="flex min-h-full shrink-0 flex-col gap-2.5">
               <section
                 className="flex min-h-0 flex-1 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm"
@@ -904,7 +904,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
             </div>
 
             {runEntries.length || state.streaming ? (
-              <div className="flex max-h-80 shrink-0 snap-end flex-col">
+              <div className="flex max-h-80 shrink-0 flex-col">
                 <Transcript
                   entries={runEntries}
                   streaming={state.streaming}
