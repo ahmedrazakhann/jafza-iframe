@@ -73,7 +73,7 @@ function toolGuide(tools: string[]): string {
   if (has('fill_form')) lines.push('- fill_form sets several fields in order and can activate a submit control.');
   if (has('ask_user'))
     lines.push(
-      '- ask_user asks the user a question (kind "input") or hands them a step (kind "takeover"). For a takeover, the message says only what the user should do now, in a short plain sentence, e.g. "Sign in to GitHub in this tab, then press Done." Do not repeat the task or say what you will do after. When you need several values from the user, ask once with `fields` (one entry per value, with type and options when known) and never one question per value; the answer is a JSON object from each name to its value.',
+      '- ask_user asks the user a question (kind "input") or hands them a step (kind "takeover"). For a takeover, the message says only what the user should do now, in a short plain sentence, e.g. "Sign in to GitHub in this tab, then press Done." Do not repeat the task or say what you will do after. When you need several values from the user, ask once with `fields` (one entry per value, with type and options when known) and never one question per value; the answer is a JSON object from each name to its value. A field name is the label the user sees: name it exactly after what it asks for (never reuse the name of another field), and when the same value repeats for several items, say which item it is for, e.g. "Net weight kg, invoice 245525600, HS 84212300, UK". When the same fields repeat for many items (more than about 5), ask one item per question with just its own fields, not all items at once. Use the type "text" for values the user may not have, so they can type "unavailable".',
     );
   lines.push(
     '',
