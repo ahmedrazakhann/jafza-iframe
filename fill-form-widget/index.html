@@ -1,213 +1,413 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fill form</title>
+    <title>Form Sample Registry</title>
     <style>
       :root {
-        --bg: #0b1220;
-        --surface: #141d2f;
-        --border: #263147;
-        --fg: #e7ecf5;
-        --muted: #8b96ab;
-        --accent: #4f7cff;
-        --danger: #f08a8a;
-        --ok: #7fd99a;
-        --radius: 10px;
+        --navy: #021439;
+        --navy-2: #0b2a5e;
+        --gold: #d4af37;
+        --ink: #1b1f2a;
+        --muted: #5d6475;
+        --line: #d9dde6;
+        --page: #eef1f6;
+        --card: #fff;
+        --stripe: #f6f8fb;
+        --hover: #eaf0fa;
+        --danger: #b42318;
+        --ok: #1e6b3a;
+        --radius: 3px;
       }
       * {
         box-sizing: border-box;
       }
-      html,
-      body {
-        height: 100%;
-      }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
+        background: var(--page);
+        color: var(--ink);
         font:
-          13px/1.5 -apple-system,
-          'Segoe UI',
+          14px/1.5 'Segoe UI',
+          'DM Sans',
           system-ui,
           sans-serif;
+      }
+      .topbar {
+        background: var(--navy);
+        color: #fff;
+        border-bottom: 4px solid var(--gold);
+      }
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 24px;
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 14px;
       }
-      .tabs {
-        display: flex;
-        gap: 2px;
-        border-bottom: 1px solid var(--border);
-        padding: 0 10px;
-        flex-shrink: 0;
+      .seal {
+        width: 38px;
+        height: 38px;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--gold);
+        font-weight: 700;
+        font-size: 15px;
       }
-      .tab {
-        appearance: none;
-        background: none;
-        border: none;
-        border-bottom: 2px solid transparent;
+      .topbar h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.02em;
+      }
+      .topbar small {
+        display: block;
+        color: #b8c3de;
+        font-size: 12px;
+      }
+      .crumbs {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .crumbs div {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 8px 24px;
         color: var(--muted);
-        padding: 9px 10px;
-        font: inherit;
-        font-weight: 600;
-        cursor: pointer;
+        font-size: 12px;
       }
-      .tab.active {
-        color: var(--fg);
-        border-bottom-color: var(--accent);
+      .crumbs b {
+        color: var(--navy);
       }
-      .tab .count {
-        margin-left: 4px;
-        color: var(--muted);
-        font-weight: 400;
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 24px;
       }
       .panel {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 10px;
-        overflow-y: auto;
-      }
-      .panel[hidden] {
-        display: none;
-      }
-      label.field-label {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--muted);
-      }
-      select,
-      input[type='search'] {
-        width: 100%;
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--navy-2);
         border-radius: var(--radius);
-        color: var(--fg);
-        padding: 8px 10px;
-        font: inherit;
+        box-shadow: 0 1px 3px rgb(2 20 57 / 8%);
       }
-      select:focus,
-      input:focus,
-      textarea:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: -1px;
-      }
-      .details-box {
-        position: relative;
+      .panel-head {
         display: flex;
-        flex: 1;
-        min-height: 0;
-        flex-direction: column;
-        gap: 8px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-        padding: 10px;
-      }
-      .details-box.dragging {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 2px rgb(79 124 255 / 25%) inset;
-      }
-      .details-box .row {
-        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        flex-shrink: 0;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
       }
-      .details-box .row .left {
+      .panel-head h2 {
+        margin: 0;
+        font-size: 15px;
+        color: var(--navy);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .tools {
         display: flex;
+        gap: 10px;
         align-items: center;
-        gap: 6px;
-        font-size: 12.5px;
-        font-weight: 700;
-        color: var(--fg);
       }
-      .icon-btn {
-        appearance: none;
-        background: none;
-        border: none;
+      .count {
         color: var(--muted);
-        padding: 3px;
-        border-radius: 6px;
-        cursor: pointer;
+        font-size: 12px;
       }
-      .icon-btn:hover {
-        background: rgb(255 255 255 / 8%);
-        color: var(--fg);
-      }
-      .icon-btn:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
-      button.extract {
-        appearance: none;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        color: var(--fg);
-        padding: 6px 10px;
-        border-radius: 8px;
+      input[type='search'] {
+        width: 260px;
+        max-width: 100%;
+        padding: 7px 10px;
+        border: 1px solid #b9c0cf;
+        border-radius: var(--radius);
         font: inherit;
+      }
+      input[type='search']:focus {
+        outline: 2px solid var(--navy-2);
+        outline-offset: -1px;
+      }
+      td.shipment {
         font-weight: 600;
-        cursor: pointer;
-        flex-shrink: 0;
+        color: var(--navy);
+        font-variant-numeric: tabular-nums;
+        white-space: normal;
+        overflow-wrap: anywhere;
       }
-      button.extract:hover {
-        border-color: var(--accent);
+      .table-wrap {
+        overflow-x: auto;
       }
-      textarea {
-        flex: 1;
-        min-height: 90px;
-        resize: none;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        color: var(--fg);
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 880px;
+      }
+      thead th {
+        position: sticky;
+        top: 0;
+        background: var(--navy);
+        color: #fff;
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-right: 1px solid #1c3566;
+      }
+      thead th:last-child {
+        border-right: 0;
+      }
+      tbody td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      tbody tr:nth-child(even) {
+        background: var(--stripe);
+      }
+      tbody tr:hover {
+        background: var(--hover);
+      }
+      td.id {
+        width: 60px;
+        font-weight: 700;
+        color: var(--navy);
+        font-variant-numeric: tabular-nums;
+      }
+      td.name {
+        width: 220px;
+        font-weight: 600;
+        color: var(--navy);
+      }
+      td.desc {
+        color: var(--muted);
+        max-width: 300px;
+      }
+      td.web a {
+        color: #0b4ea2;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      td.web a:hover {
+        text-decoration: underline;
+      }
+      td.json {
+        max-width: 280px;
+      }
+      .json-preview {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 4px 8px;
+        background: #f0f2f7;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
         font:
-          12px/1.5 'DM Mono',
+          12px 'DM Mono',
           ui-monospace,
           Consolas,
           monospace;
-        padding: 10px;
+        color: #34405a;
       }
-      .progress {
-        position: relative;
-        height: 6px;
-        border-radius: 999px;
-        background: var(--border);
-        overflow: hidden;
+      .json-meta {
+        margin-top: 3px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      td.act {
+        width: 130px;
+        text-align: center;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: var(--radius);
+      }
+      .push {
+        padding: 6px 16px;
+        background: var(--navy);
+        color: #fff;
+        border: 1px solid var(--navy);
+        font-weight: 600;
+      }
+      .push:hover {
+        background: var(--navy-2);
+      }
+      .push:focus-visible,
+      .btn:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .state {
+        padding: 36px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .state.err {
+        color: var(--danger);
+      }
+      footer {
+        padding: 10px 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgb(2 20 57 / 55%);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 10;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .dialog {
+        width: min(640px, 100%);
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        border-top: 4px solid var(--gold);
+        border-radius: var(--radius);
+        box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+      }
+      .dialog header {
+        padding: 14px 18px;
+        background: var(--navy);
+        color: #fff;
+      }
+      .dialog header h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .dialog header small {
+        color: #b8c3de;
+      }
+      .dialog pre {
+        margin: 0;
+        padding: 16px 18px;
+        overflow: auto;
+        flex: 1;
+        background: #f6f8fb;
+        font:
+          12.5px/1.55 'DM Mono',
+          ui-monospace,
+          Consolas,
+          monospace;
+      }
+      .dialog-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 18px;
+        overflow: auto;
+      }
+      /* Flex-shrink is on by default: once the stacked fields outgrow max-height, the column
+         crushes whichever child has the least content (the empty progress bar, the status pill)
+         down to 0 height instead of scrolling. Keep every direct child at its own height. */
+      .dialog-body > * {
         flex-shrink: 0;
       }
-      .progress-bar {
+      .dialog-body label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .dialog-body input[type='text'],
+      .dialog-body input[type='file'] {
+        font:
+          14px/1.4 'Segoe UI',
+          'DM Sans',
+          system-ui,
+          sans-serif;
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: normal;
+        padding: 8px 10px;
+        border: 1px solid #b9c0cf;
+        border-radius: var(--radius);
+      }
+      .dialog-body input[type='text']:focus {
+        outline: 2px solid var(--navy-2);
+        outline-offset: -1px;
+      }
+      .upload-steps {
+        display: flex;
+        gap: 10px;
+        counter-reset: step;
+      }
+      .upload-steps li {
+        flex: 1;
+        list-style: none;
+        padding: 10px 10px 10px 34px;
+        position: relative;
+        background: var(--stripe);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .upload-steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute;
+        left: 9px;
+        top: 9px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .upload-progress {
+        position: relative;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .upload-progress-bar {
         position: absolute;
         inset: 0 auto 0 0;
         width: 0%;
-        background: var(--accent);
+        background: var(--navy-2);
         border-radius: 999px;
         transition: width 0.4s ease-out;
       }
-      .progress-bar.indeterminate {
+      /* A seamlessly looping diagonal stripe, not a block that slides and snaps back: nothing to
+         notice as a jump, since each cycle ends exactly where the next one starts. */
+      .upload-progress-bar.indeterminate {
         width: 100%;
         transition: none;
         background-image: repeating-linear-gradient(
           135deg,
-          var(--accent) 0,
-          var(--accent) 10px,
-          rgb(255 255 255 / 25%) 10px,
-          rgb(255 255 255 / 25%) 20px
+          var(--navy-2) 0,
+          var(--navy-2) 10px,
+          rgb(255 255 255 / 35%) 10px,
+          rgb(255 255 255 / 35%) 20px
         );
         background-size: 28px 28px;
-        animation: stripes 0.9s linear infinite;
+        animation: upload-indeterminate 0.9s linear infinite;
       }
-      @keyframes stripes {
+      @keyframes upload-indeterminate {
         from {
           background-position: 0 0;
         }
@@ -215,388 +415,612 @@
           background-position: 28px 0;
         }
       }
-      .progress-note {
-        font-size: 11px;
-        color: var(--muted);
-        flex-shrink: 0;
-      }
-      .error {
-        font-size: 12px;
-        color: var(--danger);
-        background: rgb(240 138 138 / 10%);
-        border-radius: 8px;
-        padding: 7px 10px;
-        flex-shrink: 0;
-      }
-      .payload-search {
-        flex-shrink: 0;
-      }
-      .payload-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .payload-row {
+      .upload-status {
         display: flex;
         align-items: center;
         gap: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface);
+        padding: 10px 12px;
         border-radius: var(--radius);
-        padding: 9px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
       }
-      .payload-row .meta {
-        min-width: 0;
-        flex: 1;
+      .upload-status.busy {
+        background: #eaf0fa;
+        color: var(--navy-2);
       }
-      .payload-row .name {
-        font-weight: 700;
-        color: var(--fg);
+      .upload-status.busy .spinner {
+        border-color: rgb(11 78 162 / 25%);
+        border-top-color: var(--navy-2);
       }
-      .payload-row .url {
-        color: var(--muted);
-        font-size: 11px;
-        overflow-wrap: anywhere;
+      .upload-status.ok {
+        background: #e7f5ec;
+        color: var(--ok);
       }
-      .payload-row button {
-        appearance: none;
-        background: var(--accent);
-        border: none;
+      .upload-status.bad {
+        background: #fbeceb;
+        color: var(--danger);
+      }
+      @keyframes row-flash {
+        from {
+          background: #fff3cd;
+        }
+        to {
+          background: transparent;
+        }
+      }
+      tr.just-added td {
+        animation: row-flash 2.4s ease-out;
+      }
+      .dialog footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        align-items: center;
+        background: #fff;
+      }
+      .btn {
+        padding: 7px 16px;
+        border: 1px solid #b9c0cf;
+        background: #fff;
+        color: var(--navy);
+        font-weight: 600;
+      }
+      .btn:hover {
+        background: var(--hover);
+      }
+      .btn.primary {
+        background: var(--navy);
         color: #fff;
-        font: inherit;
-        font-weight: 700;
-        padding: 6px 12px;
-        border-radius: 8px;
-        cursor: pointer;
-        flex-shrink: 0;
+        border-color: var(--navy);
       }
-      .state-note {
-        color: var(--muted);
+      .btn.primary:hover {
+        background: var(--navy-2);
+      }
+      .btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+      .spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 8px;
+        vertical-align: -2px;
+        border: 2px solid rgb(255 255 255 / 40%);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      #copied {
+        margin-right: auto;
+        color: var(--ok);
         font-size: 12px;
-        padding: 10px 0;
-        text-align: center;
+        font-weight: 600;
+      }
+      td.json {
+        width: 340px;
+        max-width: 340px;
+      }
+      td.json .CodeMirror {
+        height: auto;
+        max-height: 190px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        font:
+          12px/1.5 'DM Mono',
+          ui-monospace,
+          Consolas,
+          monospace;
+      }
+      td.json .CodeMirror-scroll {
+        max-height: 190px;
+      }
+      td.json .CodeMirror-focused {
+        border-color: var(--navy-2);
+      }
+      .json-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .json-tools .json-state.bad {
+        color: var(--danger);
+      }
+      .json-tools button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #0b4ea2;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: underline;
+      }
+      td.json .cm-string.cm-property {
+        color: #0b4ea2;
+      }
+      td.act .push {
+        white-space: nowrap;
+      }
+      .row-note {
+        margin-top: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ok);
+      }
+      .row-note.bad {
+        color: var(--danger);
       }
     </style>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    />
   </head>
   <body>
-    <nav class="tabs">
-      <button type="button" class="tab active" id="tabFillBtn">Fill form</button>
-      <button type="button" class="tab" id="tabPayloadsBtn">
-        Payloads<span class="count" id="payloadCount"></span>
-      </button>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="seal" aria-hidden="true">T</div>
+        <div>
+          <h1>Form Sample Registry</h1>
+          <small>Sample JSON records for browser assistant forms</small>
+        </div>
+      </div>
+    </header>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <div>Home &rsaquo; Administration &rsaquo; <b>Form samples</b></div>
     </nav>
 
-    <section class="panel" id="panelFill">
-      <div>
-        <label class="field-label" for="instructionSelect">Agent instruction</label>
-        <select id="instructionSelect">
-          <option value="">No instruction</option>
-        </select>
-      </div>
-
-      <div class="details-box" id="detailsBox">
-        <div class="row">
-          <div class="left">
-            <span>My details</span>
-            <button type="button" class="icon-btn" id="copyBtn" title="Copy details" aria-label="Copy details">
-              &#x2398;
-            </button>
+    <main>
+      <section class="panel" aria-labelledby="list-title">
+        <div class="panel-head">
+          <h2 id="list-title">Registered forms</h2>
+          <div class="tools">
+            <span class="count" id="count" role="status"></span>
+            <input
+              id="search"
+              type="search"
+              placeholder="Search name or URL pattern"
+              aria-label="Search records"
+            />
+            <button type="button" class="btn" id="uploadBtn">Upload &amp; extract</button>
+            <button type="button" class="push" id="sendAll">Send all in bulk</button>
           </div>
-          <input type="file" id="fileInput" multiple hidden accept=".json,.xml,.txt,.csv,.pdf,image/*" />
-          <button type="button" class="extract" id="extractBtn">Extract from files</button>
         </div>
-        <div class="progress" id="progress" style="display: none">
-          <div class="progress-bar" id="progressBar"></div>
+        <div id="bulkNote" class="row-note" style="display: none; padding: 8px 18px 0"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Shipment ID</th>
+                <th>Record Form Name</th>
+                <th>URL Pattern</th>
+                <th>Payload Schema</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td colspan="6" class="state">Loading records...</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <p class="progress-note" id="progressNote" style="display: none"></p>
-        <textarea
-          id="detailsInput"
-          spellcheck="false"
-          placeholder="Paste your details as JSON or XML, or extract them from files."></textarea>
-        <p class="error" id="detailsError" style="display: none"></p>
-      </div>
-    </section>
+        <footer>
+          Edit the JSON in a row, then send it. It is added to the payload list the extension's
+          Payloads tab reads from the backend.
+        </footer>
+      </section>
+    </main>
 
-    <section class="panel" id="panelPayloads" hidden>
-      <input type="search" class="payload-search" id="payloadSearch" placeholder="Search name or URL pattern" />
-      <div class="payload-list" id="payloadList">
-        <p class="state-note">Loading…</p>
+    <div class="overlay" id="uploadOverlay">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+        <header>
+          <h3 id="uploadTitle">Upload &amp; extract</h3>
+          <small
+            >The document is read and turned into JSON, which is added as a new row in the table
+            below for you to check and send.</small
+          >
+        </header>
+        <div class="dialog-body">
+          <ol class="upload-steps">
+            <li>Tell it the form</li>
+            <li>Upload the document</li>
+            <li>Review the new row</li>
+          </ol>
+          <label>
+            Form name
+            <input type="text" id="uploadName" placeholder="e.g. Transit (FZ Transit Out) - 303" />
+          </label>
+          <label>
+            URL pattern
+            <input
+              type="text"
+              id="uploadUrlPattern"
+              placeholder="e.g. trade.dubaitrade.ae/declaration/import/*"
+            />
+          </label>
+          <label>
+            Document(s)
+            <input type="file" id="uploadFiles" accept=".pdf,.png,.jpg,.jpeg" multiple />
+          </label>
+          <div class="upload-progress" id="uploadProgress" style="display: none">
+            <div class="upload-progress-bar" id="uploadProgressBar"></div>
+          </div>
+          <div class="upload-status" id="uploadStatus" style="display: none"></div>
+        </div>
+        <footer>
+          <button type="button" class="btn" id="uploadCancel">Cancel</button>
+          <button type="button" class="btn primary" id="uploadStart">Extract</button>
+        </footer>
       </div>
-    </section>
+    </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
     <script>
-      // The backend this page reads payloads/instructions from and posts extraction uploads to.
-      // No chrome.* access here at all: this page is a plain static site, iframed by the extension's
-      // side panel. It reports the composed run text to the parent over postMessage.
-      const BACKEND_URL = 'http://localhost:3333';
-      const MAX_FILE_BYTES = 4 * 1024 * 1024;
-      const DETAILS_KEY = 'nb_fillform_details';
-      const INSTRUCTION_KEY = 'nb_fillform_instruction_id';
+      const rowsEl = document.getElementById('rows')
+      const countEl = document.getElementById('count')
+      const searchEl = document.getElementById('search')
+      let records = []
 
-      const tabFillBtn = document.getElementById('tabFillBtn');
-      const tabPayloadsBtn = document.getElementById('tabPayloadsBtn');
-      const panelFill = document.getElementById('panelFill');
-      const panelPayloads = document.getElementById('panelPayloads');
-      const payloadCountEl = document.getElementById('payloadCount');
-      const instructionSelect = document.getElementById('instructionSelect');
-      const detailsBox = document.getElementById('detailsBox');
-      const detailsInput = document.getElementById('detailsInput');
-      const detailsError = document.getElementById('detailsError');
-      const copyBtn = document.getElementById('copyBtn');
-      const extractBtn = document.getElementById('extractBtn');
-      const fileInput = document.getElementById('fileInput');
-      const progress = document.getElementById('progress');
-      const progressBar = document.getElementById('progressBar');
-      const progressNote = document.getElementById('progressNote');
-      const payloadSearch = document.getElementById('payloadSearch');
-      const payloadList = document.getElementById('payloadList');
-
-      let instructions = [];
-      let payloads = [];
-      let extracting = false;
-
-      function switchTab(tab) {
-        const onFill = tab === 'fill';
-        tabFillBtn.classList.toggle('active', onFill);
-        tabPayloadsBtn.classList.toggle('active', !onFill);
-        panelFill.hidden = !onFill;
-        panelPayloads.hidden = onFill;
-      }
-      tabFillBtn.addEventListener('click', () => switchTab('fill'));
-      tabPayloadsBtn.addEventListener('click', () => switchTab('payloads'));
-
-      // Combines the chosen instruction (if any) with the details JSON into the one message the
-      // agent receives — the same shape src/side-panel/forms.ts used to build inside the extension.
-      function composeRunText(instruction, details) {
-        const body = `Details (JSON for this form — match keys/values to the live page fields by meaning; ask_user if unsure):\n${details}`;
-        if (!instruction) return body;
-        return `Agent instruction for this form, "${instruction.name}" (the user chose it; follow it while you fill the form, but the safety rules come first):\n\n${instruction.instructions.trim()}\n\n${body}`;
+      function stateRow(text, cls = '') {
+        rowsEl.textContent = ''
+        const td = rowsEl.insertRow().insertCell()
+        td.colSpan = 6
+        td.className = `state ${cls}`
+        td.textContent = text
       }
 
-      function currentInstruction() {
-        const id = Number(instructionSelect.value);
-        return instructions.find(item => item.id === id) ?? null;
+      function render() {
+        const q = searchEl.value.trim().toLowerCase()
+        const list = records.filter((r) =>
+          [r.id, r.shipment_id, r.name, r.url_pattern].join(' ').toLowerCase().includes(q)
+        )
+        countEl.textContent = `${list.length} of ${records.length} record(s)`
+        if (!list.length) return stateRow('No records match your search.')
+        rowsEl.textContent = ''
+        for (const r of list) {
+          const tr = rowsEl.insertRow()
+          const cell = (cls, text) => {
+            const td = tr.insertCell()
+            td.className = cls
+            td.textContent = text
+            return td
+          }
+          cell('id', r.id)
+          cell('shipment', r.shipment_id ?? '')
+          cell('name', r.name)
+          cell('web', r.url_pattern)
+          const jsonCell = tr.insertCell()
+          jsonCell.className = 'json'
+          const editorHost = document.createElement('div')
+          const tools = document.createElement('div')
+          tools.className = 'json-tools'
+          const state = document.createElement('span')
+          state.className = 'json-state'
+          tools.append(state)
+          jsonCell.append(editorHost, tools)
+
+          const editor = CodeMirror(editorHost, {
+            value: r.payload_schema,
+            mode: { name: 'javascript', json: true },
+            lineWrapping: true,
+            viewportMargin: Infinity,
+          })
+          const check = () => {
+            r.payload_schema = editor.getValue()
+            const { error } = parseJson(r.payload_schema)
+            state.className = error ? 'json-state bad' : 'json-state'
+            state.textContent = error ? `Invalid: ${error}` : 'Valid JSON'
+          }
+          editor.on('change', check)
+          check()
+          requestAnimationFrame(() => editor.refresh())
+
+          const act = tr.insertCell()
+          act.className = 'act'
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className = 'push'
+          btn.textContent = 'Send'
+          const note = document.createElement('div')
+          note.className = 'row-note'
+          btn.addEventListener('click', () => saveToBackend(r, btn, note))
+          act.append(btn, note)
+        }
       }
 
-      // Tells the extension what to run, every time the details or the chosen instruction change.
-      function reportRunText() {
-        const details = detailsInput.value.trim();
-        const runText = details ? composeRunText(currentInstruction(), details) : '';
-        window.parent.postMessage({ __nbFillForm: true, runText }, '*');
+      // The record JSON must be a non-empty object.
+      function parseJson(text) {
+        let value
+        try {
+          value = JSON.parse(text)
+        } catch (e) {
+          return { error: e.message }
+        }
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+          return { error: 'must be an object' }
+        }
+        if (!Object.keys(value).length) return { error: 'needs a field' }
+        return { value }
       }
 
-      function saveDetails(text) {
-        detailsInput.value = text;
-        detailsError.style.display = 'none';
-        localStorage.setItem(DETAILS_KEY, text);
-        reportRunText();
+      // The backend API this page posts new payload records to. Point this at your own
+      // deployment when this page is served from somewhere other than local dev.
+      const BACKEND_URL = 'https://backend-chrome-plugin.gptglow.com'
+
+      // One record's JSON as a new row in the backend's payload list (POST
+      // /api/form-payloads), which the extension's Payloads tab reads from. A shipmentId
+      // already saved updates that row instead of creating a duplicate (required, unique).
+      async function postPayload(record) {
+        const response = await fetch(`${BACKEND_URL}/api/form-payloads`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: record.name,
+            shipmentId: record.shipment_id,
+            urlPattern: record.url_pattern,
+            payloadSchema: record.payload_schema,
+          }),
+        })
+        const body = await response.json()
+        if (!response.ok || body.status !== true) {
+          throw new Error(body.message || `HTTP ${response.status}`)
+        }
       }
 
-      detailsInput.value = localStorage.getItem(DETAILS_KEY) ?? '';
-      detailsInput.addEventListener('input', () => {
-        localStorage.setItem(DETAILS_KEY, detailsInput.value);
-        detailsError.style.display = 'none';
-        reportRunText();
-      });
+      function shipmentIdError(record) {
+        return record.shipment_id?.trim() ? null : 'needs a Shipment ID'
+      }
 
-      instructionSelect.addEventListener('change', () => {
-        localStorage.setItem(INSTRUCTION_KEY, instructionSelect.value);
-        reportRunText();
-      });
+      // Saves one row, from its own button.
+      async function saveToBackend(record, btn, note) {
+        if (btn.disabled) return
+        note.className = 'row-note bad'
+        const shipmentError = shipmentIdError(record)
+        if (shipmentError) {
+          note.textContent = `Fix the record first: ${shipmentError}`
+          return
+        }
+        const { error } = parseJson(record.payload_schema)
+        if (error) {
+          note.textContent = `Fix the JSON first: ${error}`
+          return
+        }
+        btn.disabled = true
+        btn.innerHTML = '<span class="spinner"></span>Sending...'
+        note.textContent = ''
+        try {
+          await postPayload(record)
+          note.className = 'row-note'
+          note.textContent = 'Sent to the payload list'
+        } catch (e) {
+          note.className = 'row-note bad'
+          note.textContent = `Not sent: ${e.message}`
+        } finally {
+          btn.disabled = false
+          btn.textContent = 'Send'
+        }
+      }
 
-      copyBtn.addEventListener('click', async () => {
-        if (!detailsInput.value.trim()) return;
-        await navigator.clipboard.writeText(detailsInput.value);
-        copyBtn.textContent = '✓';
-        setTimeout(() => (copyBtn.innerHTML = '&#x2398;'), 1200);
-      });
+      // Sends every loaded record (not only what the search box currently shows) one
+      // after another, through the same single-record endpoint.
+      const sendAllBtn = document.getElementById('sendAll')
+      const bulkNoteEl = document.getElementById('bulkNote')
 
-      // Drag and drop files onto the details box, same as picking them from the file dialog.
-      detailsBox.addEventListener('dragover', event => {
-        if (extracting || !event.dataTransfer.types.includes('Files')) return;
-        event.preventDefault();
-        detailsBox.classList.add('dragging');
-      });
-      detailsBox.addEventListener('dragleave', event => {
-        if (!detailsBox.contains(event.relatedTarget)) detailsBox.classList.remove('dragging');
-      });
-      detailsBox.addEventListener('drop', event => {
-        event.preventDefault();
-        detailsBox.classList.remove('dragging');
-        if (!extracting) void extractFiles([...event.dataTransfer.files]);
-      });
+      async function sendAllInBulk() {
+        if (sendAllBtn.disabled || !records.length) return
+        sendAllBtn.disabled = true
+        bulkNoteEl.style.display = 'block'
+        bulkNoteEl.className = 'row-note'
+        bulkNoteEl.textContent = ''
+        let failed = 0
+        for (let i = 0; i < records.length; i++) {
+          sendAllBtn.innerHTML = `<span class="spinner"></span>Sending ${i + 1} of ${records.length}...`
+          const { error } = parseJson(records[i].payload_schema)
+          if (error || shipmentIdError(records[i])) {
+            failed += 1
+            continue
+          }
+          try {
+            await postPayload(records[i])
+          } catch {
+            failed += 1
+          }
+        }
+        sendAllBtn.disabled = false
+        sendAllBtn.textContent = 'Send all in bulk'
+        bulkNoteEl.className = failed ? 'row-note bad' : 'row-note'
+        bulkNoteEl.textContent = failed
+          ? `Sent ${records.length - failed} of ${records.length}; ${failed} failed.`
+          : `Sent all ${records.length} record(s) to the payload list.`
+      }
 
-      extractBtn.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', () => {
-        const files = [...fileInput.files];
-        fileInput.value = '';
-        if (files.length) void extractFiles(files);
-      });
+      sendAllBtn.addEventListener('click', () => sendAllInBulk())
 
-      function setProgress(percent) {
+      // Extraction (POST /api/extract) is the same one the extension itself uses.
+
+      // A Record ID for an extracted row, shown in the table only (the backend assigns its own
+      // real id when the row is sent); checked against what is loaded so it never repeats one.
+      function randomRecordId() {
+        const made = () => `#RI${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`
+        let id = made()
+        while (records.some((r) => r.id === id)) id = made()
+        return id
+      }
+
+      // A fresh random id for every extracted form; checked against what is loaded so it never
+      // repeats one already in the table (the backend also enforces this itself).
+      function randomShipmentId() {
+        const made = () =>
+          window.crypto?.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+        let id = made()
+        while (records.some((r) => r.shipment_id === id)) id = made()
+        return id
+      }
+
+      const uploadBtn = document.getElementById('uploadBtn')
+      const uploadOverlay = document.getElementById('uploadOverlay')
+      const uploadName = document.getElementById('uploadName')
+      const uploadUrlPattern = document.getElementById('uploadUrlPattern')
+      const uploadFiles = document.getElementById('uploadFiles')
+      const uploadProgress = document.getElementById('uploadProgress')
+      const uploadProgressBar = document.getElementById('uploadProgressBar')
+      const uploadStatus = document.getElementById('uploadStatus')
+      const uploadStart = document.getElementById('uploadStart')
+      const uploadCancel = document.getElementById('uploadCancel')
+
+      function setUploadStatus(text, kind) {
+        if (!text) {
+          uploadStatus.style.display = 'none'
+          return
+        }
+        uploadStatus.style.display = 'flex'
+        uploadStatus.className = `upload-status ${kind}`
+        uploadStatus.innerHTML = kind === 'busy' ? `<span class="spinner"></span>${text}` : text
+      }
+
+      function setUploadProgress(percent) {
         if (percent === null) {
-          progress.style.display = 'none';
-          progressNote.style.display = 'none';
-          progressBar.classList.remove('indeterminate');
-          progressBar.style.width = '0%';
-          return;
+          uploadProgress.style.display = 'none'
+          uploadProgressBar.classList.remove('indeterminate')
+          uploadProgressBar.style.width = '0%'
+          return
         }
-        progress.style.display = 'block';
-        progressNote.style.display = 'block';
+        uploadProgress.style.display = 'block'
         if (percent === 'indeterminate') {
-          progressBar.classList.add('indeterminate');
-          progressNote.textContent = 'Reading the document…';
+          uploadProgressBar.classList.add('indeterminate')
         } else {
-          progressBar.classList.remove('indeterminate');
-          progressBar.style.width = `${percent}%`;
-          progressNote.textContent = `Uploading… ${percent}%`;
+          uploadProgressBar.classList.remove('indeterminate')
+          uploadProgressBar.style.width = `${percent}%`
         }
       }
 
-      function extractFiles(files) {
-        const tooBig = files.find(file => file.size > MAX_FILE_BYTES);
-        if (tooBig) {
-          detailsError.textContent = `"${tooBig.name}" is larger than 4 MB.`;
-          detailsError.style.display = 'block';
-          return;
-        }
-        extracting = true;
-        extractBtn.disabled = true;
-        extractBtn.textContent = 'Extracting…';
-        detailsInput.disabled = true;
-        detailsError.style.display = 'none';
-        setProgress(0);
-
-        const form = new FormData();
-        for (const file of files) form.append('files', file);
-
-        return new Promise(resolve => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('POST', `${BACKEND_URL}/api/extract`);
-          xhr.upload.addEventListener('progress', event => {
-            if (!event.lengthComputable) return;
-            const percent = Math.round((event.loaded / event.total) * 100);
-            setProgress(percent);
-            if (percent >= 100) setProgress('indeterminate');
-          });
-          const finish = error => {
-            extracting = false;
-            extractBtn.disabled = false;
-            extractBtn.textContent = 'Extract from files';
-            detailsInput.disabled = false;
-            setProgress(null);
-            if (error) {
-              detailsError.textContent = error;
-              detailsError.style.display = 'block';
-            }
-            resolve();
-          };
-          xhr.addEventListener('error', () => finish('Network error'));
-          xhr.addEventListener('load', () => {
-            let body;
-            try {
-              body = JSON.parse(xhr.responseText);
-            } catch {
-              body = null;
-            }
-            if (xhr.status < 200 || xhr.status >= 300 || !body || body.status !== true) {
-              finish(body?.message || `HTTP ${xhr.status}`);
-              return;
-            }
-            const details = typeof body.data === 'string' ? body.data : JSON.stringify(body.data, null, 2);
-            saveDetails(details);
-            finish(null);
-          });
-          xhr.send(form);
-        });
+      function openUploadDialog() {
+        uploadName.value = ''
+        uploadUrlPattern.value = ''
+        uploadFiles.value = ''
+        setUploadStatus('', '')
+        setUploadProgress(null)
+        uploadStart.disabled = false
+        uploadStart.textContent = 'Extract'
+        uploadOverlay.classList.add('open')
+        uploadName.focus()
       }
 
-      // The extension's "New session" clears this page's details without reloading it.
-      window.addEventListener('message', event => {
-        const message = event.data;
-        if (!message || message.__nbFillForm !== true) return;
-        if (message.command === 'clear') saveDetails('');
-      });
-
-      function renderPayloadOptions() {
-        payloadCountEl.textContent = payloads.length ? ` (${payloads.length})` : '';
+      function closeUploadDialog() {
+        uploadOverlay.classList.remove('open')
       }
 
-      function renderInstructions() {
-        const previous = localStorage.getItem(INSTRUCTION_KEY) ?? '';
-        instructionSelect.innerHTML = '<option value="">No instruction</option>';
-        for (const item of instructions) {
-          const option = document.createElement('option');
-          option.value = String(item.id);
-          option.textContent = item.name;
-          instructionSelect.append(option);
-        }
-        instructionSelect.value = previous;
-        if (instructionSelect.value !== previous) instructionSelect.value = '';
-      }
+      uploadBtn.addEventListener('click', openUploadDialog)
+      uploadCancel.addEventListener('click', closeUploadDialog)
+      uploadOverlay.addEventListener('click', (event) => {
+        if (event.target === uploadOverlay) closeUploadDialog()
+      })
 
-      function renderPayloadList() {
-        const query = payloadSearch.value.trim().toLowerCase();
-        const shown = payloads.filter(row => `${row.name} ${row.urlPattern}`.toLowerCase().includes(query));
-        payloadList.textContent = '';
-        if (!shown.length) {
-          const note = document.createElement('p');
-          note.className = 'state-note';
-          note.textContent = payloads.length ? 'No payloads match your search.' : 'No payloads yet.';
-          payloadList.append(note);
-          return;
-        }
-        for (const row of shown) {
-          const item = document.createElement('div');
-          item.className = 'payload-row';
-          const meta = document.createElement('div');
-          meta.className = 'meta';
-          const name = document.createElement('div');
-          name.className = 'name';
-          name.textContent = row.name;
-          const url = document.createElement('div');
-          url.className = 'url';
-          url.textContent = row.urlPattern;
-          meta.append(name, url);
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = 'Use';
-          button.addEventListener('click', () => {
-            saveDetails(row.payloadSchema);
-            switchTab('fill');
-          });
-          item.append(meta, button);
-          payloadList.append(item);
-        }
-      }
-      payloadSearch.addEventListener('input', renderPayloadList);
+      // Uploads the file(s) to the extraction API, then adds the result as a new row (not yet
+      // sent to the backend): review it, then Send it or Send all in bulk like any other row.
+      // A plain XMLHttpRequest (not fetch) is used so the upload's own progress can be shown.
+      uploadStart.addEventListener('click', () => {
+        const name = uploadName.value.trim()
+        const urlPattern = uploadUrlPattern.value.trim()
+        const files = [...uploadFiles.files]
+        if (!name) return setUploadStatus('Give this form a name first.', 'bad')
+        if (!urlPattern) return setUploadStatus('Give it a URL pattern first.', 'bad')
+        if (!files.length) return setUploadStatus('Choose a document to upload first.', 'bad')
 
-      async function loadPayloads() {
-        try {
-          const response = await fetch(`${BACKEND_URL}/api/form-payloads`);
-          const body = await response.json();
-          payloads = response.ok && body.status === true ? body.data : [];
-        } catch {
-          payloads = [];
+        const fail = (message) => {
+          setUploadProgress(null)
+          setUploadStatus(`Extraction failed: ${message}`, 'bad')
+          uploadStart.disabled = false
+          uploadStart.textContent = 'Extract'
         }
-        renderPayloadOptions();
-        renderPayloadList();
-      }
 
-      async function loadInstructions() {
-        try {
-          const response = await fetch(`${BACKEND_URL}/api/agent-instructions`);
-          const body = await response.json();
-          instructions = response.ok && body.status === true ? body.data : [];
-        } catch {
-          instructions = [];
-        }
-        renderInstructions();
-      }
+        uploadStart.disabled = true
+        uploadStart.innerHTML = '<span class="spinner"></span>Extracting...'
+        setUploadProgress(0)
+        setUploadStatus('Uploading the document… 0%', 'busy')
 
-      void loadPayloads();
-      void loadInstructions().then(reportRunText);
-      reportRunText();
+        const form = new FormData()
+        for (const file of files) form.append('files', file)
+
+        const xhr = new XMLHttpRequest()
+        xhr.open('POST', `${BACKEND_URL}/api/extract`)
+        xhr.upload.addEventListener('progress', (event) => {
+          if (!event.lengthComputable) return
+          const percent = Math.round((event.loaded / event.total) * 100)
+          setUploadProgress(percent)
+          setUploadStatus(`Uploading the document… ${percent}%`, 'busy')
+          if (percent >= 100) {
+            setUploadProgress('indeterminate')
+            setUploadStatus('Reading the document and extracting its fields…', 'busy')
+          }
+        })
+        xhr.addEventListener('error', () => fail('Network error'))
+        xhr.addEventListener('load', () => {
+          let body
+          try {
+            body = JSON.parse(xhr.responseText)
+          } catch {
+            body = null
+          }
+          if (xhr.status < 200 || xhr.status >= 300 || !body || body.status !== true) {
+            fail(body?.message || `HTTP ${xhr.status}`)
+            return
+          }
+          const payloadSchema =
+            typeof body.data === 'string' ? body.data : JSON.stringify(body.data, null, 2)
+          records.unshift({
+            id: randomRecordId(),
+            shipment_id: randomShipmentId(),
+            name,
+            url_pattern: urlPattern,
+            payload_schema: payloadSchema,
+          })
+          searchEl.value = ''
+          render()
+          const newRow = rowsEl.rows[0]
+          if (newRow) {
+            newRow.classList.add('just-added')
+            newRow.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+          setUploadProgress(null)
+          setUploadStatus('Added to the table below — scroll down to review and Send.', 'ok')
+          uploadStart.textContent = 'Done'
+          setTimeout(closeUploadDialog, 1400)
+        })
+        xhr.send(form)
+      })
+
+      searchEl.addEventListener('input', render)
+
+      fetch('data.json')
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`)
+          return r.json()
+        })
+        .then((data) => {
+          records = data
+          for (const record of records) record.id = randomRecordId()
+          render()
+        })
+        .catch((e) =>
+          stateRow(
+            `Could not load data.json: ${e.message}. Serve this folder over http (not file://).`,
+            'err'
+          )
+        )
     </script>
   </body>
 </html>
