@@ -1,7 +1,9 @@
 // The product's wiring in the service worker. Listener registration stays synchronous at worker start.
 import './panel';
 import { addFirstShortcuts } from './first-run';
-import { listenForFormPushes } from './form-push';
+// Fill form / Payloads now lives in fill-form-widget/, iframed by the side panel; this dev-only
+// push listener is unused but kept for reference.
+// import { listenForFormPushes } from './form-push';
 import { listenForPanels } from './panel-port';
 import { RunManager } from './run-manager';
 import { listenForSelections } from './selection';
@@ -15,7 +17,7 @@ import { DATA_REQUEST } from '@src/ui/protocol';
 export const runManager = new RunManager();
 listenForPanels(runManager);
 listenForSelections(runManager);
-listenForFormPushes();
+// listenForFormPushes();
 // The watchdog alarm only wakes the worker; starting it is what restores an unfinished run.
 // The welcome page and the first shortcut on install. Unattended check builds are installed on every run, so they
 // skip both.

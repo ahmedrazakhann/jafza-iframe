@@ -15,24 +15,39 @@ import { RunBar } from './RunControls';
 import type { MessageKey } from '@src/ui/i18n';
 import en from '@src/ui/locales/en.json';
 import { installTestHook } from './test-hook';
-import { CheckIcon, CopyIcon, LogoMark, NewChatIcon, SpinnerIcon, UploadIcon } from '@src/ui/icons';
-import { composeRunText } from './forms';
+import { LogoMark, NewChatIcon } from '@src/ui/icons';
 import type { User } from './auth';
-import type { FormPayload } from './forms';
-import { InstructionPicker, PanelTabs, PayloadsTab, useForms } from './FormsTab';
-import type { PanelTab } from './FormsTab';
-import { detailsFromUpload } from './extract-details';
 import { alertLine, playAlert } from './attention';
-import { ExtractProgress } from './ExtractProgress';
+
+// Kept for reference, not deleted: the Fill form / Payloads UI used to live in this page directly,
+// built from these. It now lives in fill-form-widget/, iframed below.
+// import { CheckIcon, CopyIcon, SpinnerIcon, UploadIcon } from '@src/ui/icons';
+// import { composeRunText } from './forms';
+// import type { FormPayload } from './forms';
+// import { InstructionPicker, PanelTabs, PayloadsTab, useForms } from './FormsTab';
+// import type { PanelTab } from './FormsTab';
+// import { detailsFromUpload } from './extract-details';
+// import { ExtractProgress } from './ExtractProgress';
 
 const NO_PROVIDERS: ProviderConfig[] = [];
-const DETAILS_KEY = 'nb_form_details_text';
-const INSTRUCTION_KEY = 'nb_form_instruction_id';
+// const DETAILS_KEY = 'nb_form_details_text';
+// const INSTRUCTION_KEY = 'nb_form_instruction_id';
+//
+// function readInstructionId(): number | null {
+//   const id = Number(localStorage.getItem(INSTRUCTION_KEY));
+//   return id > 0 ? id : null;
+// }
 
-function readInstructionId(): number | null {
-  const id = Number(localStorage.getItem(INSTRUCTION_KEY));
-  return id > 0 ? id : null;
-}
+// The Fill form / Payloads UI: a plain static page (fill-form-widget/) with no chrome.* access,
+// iframed directly. It reports the text to run over postMessage; see the listener below.
+const FILL_FORM_URL = import.meta.env.WXT_FILL_FORM_URL || 'http://127.0.0.1:5501';
+const FILL_FORM_ORIGIN = (() => {
+  try {
+    return new URL(FILL_FORM_URL).origin;
+  } catch {
+    return null;
+  }
+})();
 
 export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   useLanguage();
@@ -42,18 +57,21 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
   const [client, setClient] = useState<PanelClient | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [state, dispatch] = useReducer(reduce, INITIAL);
-  const [details, setDetails] = useState(() => localStorage.getItem(DETAILS_KEY) ?? '');
-  const [detailsError, setDetailsError] = useState('');
-  const [extracting, setExtracting] = useState(false);
-  const [uploaded, setUploaded] = useState(0);
-  const [extractDone, setExtractDone] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const extractAbort = useRef<AbortController | null>(null);
-  const forms = useForms();
-  const [tab, setTab] = useState<PanelTab>('fill');
-  const [instructionId, setInstructionId] = useState<number | null>(readInstructionId);
+  const [runText, setRunText] = useState('');
+  const fillFormRef = useRef<HTMLIFrameElement>(null);
+  // Kept for reference, not deleted: state for the old in-page Fill form / Payloads UI.
+  // const [details, setDetails] = useState(() => localStorage.getItem(DETAILS_KEY) ?? '');
+  // const [detailsError, setDetailsError] = useState('');
+  // const [extracting, setExtracting] = useState(false);
+  // const [uploaded, setUploaded] = useState(0);
+  // const [extractDone, setExtractDone] = useState(false);
+  // const [copied, setCopied] = useState(false);
+  // const [dragging, setDragging] = useState(false);
+  // const fileInputRef = useRef<HTMLInputElement>(null);
+  // const extractAbort = useRef<AbortController | null>(null);
+  // const forms = useForms();
+  // const [tab, setTab] = useState<PanelTab>('fill');
+  // const [instructionId, setInstructionId] = useState<number | null>(readInstructionId);
 
   useEffect(() => void setLanguage(settings.uiLanguage), [settings.uiLanguage]);
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
@@ -70,6 +88,19 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       })
       .catch(error => setFailure(String(error)));
     return () => created?.close();
+  }, []);
+
+  // The fill-form-widget/ iframe posts the text to run (instruction + details, already combined)
+  // every time either changes; it has no other way to reach this page.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (FILL_FORM_ORIGIN && event.origin !== FILL_FORM_ORIGIN) return;
+      const data = event.data as { __nbFillForm?: boolean; runText?: unknown } | undefined;
+      if (!data?.__nbFillForm) return;
+      setRunText(typeof data.runText === 'string' ? data.runText : '');
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
   }, []);
 
   const models: ModelChoice[] = useMemo(
@@ -99,75 +130,80 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
     playAlert();
   }, [waitingId]);
 
-  const instruction =
-    forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
-  const chooseInstruction = (id: number | null) => {
-    setInstructionId(id);
-    localStorage.setItem(INSTRUCTION_KEY, String(id ?? ''));
-  };
+  // Kept for reference, not deleted: the old in-page Fill form / Payloads UI's handlers.
+  // const instruction =
+  //   forms.state.status === 'ready' ? (forms.state.instructions.find(item => item.id === instructionId) ?? null) : null;
+  // const chooseInstruction = (id: number | null) => {
+  //   setInstructionId(id);
+  //   localStorage.setItem(INSTRUCTION_KEY, String(id ?? ''));
+  // };
+  //
+  // const saveDetails = (text: string) => {
+  //   setDetails(text);
+  //   setDetailsError('');
+  //   localStorage.setItem(DETAILS_KEY, text);
+  // };
+  //
+  // const copyDetails = async () => {
+  //   await navigator.clipboard.writeText(details);
+  //   setCopied(true);
+  //   setTimeout(() => setCopied(false), 1500);
+  // };
+  //
+  // const loadPayload = (row: FormPayload) => {
+  //   saveDetails(row.payloadSchema);
+  //   setTab('fill');
+  // };
+  //
+  // const onUploadFiles = async (list: FileList | null) => {
+  //   const files = list ? [...list] : [];
+  //   if (!files.length || extracting) return;
+  //   setExtracting(true);
+  //   setUploaded(0);
+  //   setDetailsError('');
+  //   const abort = new AbortController();
+  //   extractAbort.current = abort;
+  //   const result = await detailsFromUpload(files, abort.signal, setUploaded);
+  //   extractAbort.current = null;
+  //   if (result.ok) {
+  //     // Let the bar fill to 100% before the details appear.
+  //     setExtractDone(true);
+  //     await new Promise(resolve => setTimeout(resolve, 600));
+  //     setExtractDone(false);
+  //   }
+  //   setExtracting(false);
+  //   if (fileInputRef.current) fileInputRef.current.value = '';
+  //   if (!result.ok) {
+  //     if (!result.canceled) setDetailsError(result.error);
+  //     return;
+  //   }
+  //   saveDetails(result.details);
+  // };
 
-  const saveDetails = (text: string) => {
-    setDetails(text);
-    setDetailsError('');
-    localStorage.setItem(DETAILS_KEY, text);
-  };
-
-  // Clears the details and starts a fresh conversation, so the transcript of the last run goes away.
+  // Clears the details (in the iframe) and starts a fresh conversation, so the transcript of the
+  // last run goes away.
   const newSession = () => {
-    if (!client || active || extracting) return;
-    saveDetails('');
-    setTab('fill');
+    if (!client || active) return;
+    fillFormRef.current?.contentWindow?.postMessage({ __nbFillForm: true, command: 'clear' }, FILL_FORM_ORIGIN ?? '*');
     client.send({ type: 'new-chat', tabId: client.tabId });
   };
-
-  const copyDetails = async () => {
-    await navigator.clipboard.writeText(details);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
-
-  const loadPayload = (row: FormPayload) => {
-    saveDetails(row.payloadSchema);
-    setTab('fill');
-  };
-
-  const onUploadFiles = async (list: FileList | null) => {
-    const files = list ? [...list] : [];
-    if (!files.length || extracting) return;
-    setExtracting(true);
-    setUploaded(0);
-    setDetailsError('');
-    const abort = new AbortController();
-    extractAbort.current = abort;
-    const result = await detailsFromUpload(files, abort.signal, setUploaded);
-    extractAbort.current = null;
-    if (result.ok) {
-      // Let the bar fill to 100% before the details appear.
-      setExtractDone(true);
-      await new Promise(resolve => setTimeout(resolve, 600));
-      setExtractDone(false);
-    }
-    setExtracting(false);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    if (!result.ok) {
-      if (!result.canceled) setDetailsError(result.error);
-      return;
-    }
-    saveDetails(result.details);
-  };
+  // Kept for reference, not deleted: the old newSession guarded on `extracting` too, and cleared
+  // `details`/`tab` state directly instead of posting a `clear` command into the iframe.
+  // const newSession = () => {
+  //   if (!client || active || extracting) return;
+  //   saveDetails('');
+  //   setTab('fill');
+  //   client.send({ type: 'new-chat', tabId: client.tabId });
+  // };
 
   const runAgent = () => {
-    if (!client || !model || active) return;
-    if (!details.trim()) {
-      setDetailsError('Paste your details first.');
-      return;
-    }
+    if (!client || !model || active || !runText.trim()) return;
     const pair = makePair(model, settings.reasoning, capabilityOf(providers, model));
     client.send({
       type: 'send',
       tabId: client.tabId,
       conversationId: null,
-      text: composeRunText(instruction, details.trim()),
+      text: runText.trim(),
       attachments: [],
       context: [],
       mode: settings.defaultMode,
@@ -175,6 +211,27 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
       reasoning: pair.reasoning,
     });
   };
+  // Kept for reference, not deleted: the old runAgent read `details`/`instruction` from this
+  // page's own state and composed the run text itself via `composeRunText`.
+  // const runAgent = () => {
+  //   if (!client || !model || active) return;
+  //   if (!details.trim()) {
+  //     setDetailsError('Paste your details first.');
+  //     return;
+  //   }
+  //   const pair = makePair(model, settings.reasoning, capabilityOf(providers, model));
+  //   client.send({
+  //     type: 'send',
+  //     tabId: client.tabId,
+  //     conversationId: null,
+  //     text: composeRunText(instruction, details.trim()),
+  //     attachments: [],
+  //     context: [],
+  //     mode: settings.defaultMode,
+  //     model: pair.model,
+  //     reasoning: pair.reasoning,
+  //   });
+  // };
 
   if (failure) return <p className="p-4 text-sm text-red-700 dark:text-red-300">{failure}</p>;
   const noModel = providersRead && !models.length;
@@ -196,7 +253,7 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           type="button"
           title="New session"
           aria-label="New session"
-          disabled={!client || active || extracting}
+          disabled={!client || active}
           onClick={newSession}
           className="flex rounded-lg p-1.5 text-nb-muted transition-colors hover:bg-nb-surface hover:text-nb-fg disabled:opacity-40">
           <NewChatIcon size={16} />
@@ -214,6 +271,11 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
           <span className="shrink-0 text-xs font-medium">Agent paused</span>
         </div>
       ) : null}
+      {/*
+      Kept for reference, not deleted: the old in-page Fill form / Payloads UI (PanelTabs,
+      PayloadsTab, the details box with drag-and-drop extraction, InstructionPicker). It now lives
+      in fill-form-widget/, iframed below.
+
       <PanelTabs
         tab={tab}
         onTab={setTab}
@@ -296,61 +358,67 @@ export function App({ user, onSignOut }: { user: User; onSignOut: () => void }) 
 
               <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm">
                 <InstructionPicker forms={forms} value={instructionId} onChange={chooseInstruction} />
-                {noModel ? (
-                  <p className="text-xs text-amber-700 dark:text-amber-300">
-                    {t('composer.needModel')}{' '}
-                    <button
-                      type="button"
-                      className="underline"
-                      onClick={() =>
-                        void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })
-                      }>
-                      {t('composer.setUpModel')}
-                    </button>
-                  </p>
-                ) : null}
-                {active ? (
-                  <button
-                    type="button"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-nb-border bg-nb-bg px-3 py-2.5 text-sm font-semibold text-nb-fg"
-                    onClick={() =>
-                      state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
-                    }>
-                    Stop
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!client || !model}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-nb-accent px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
-                    onClick={() => void runAgent()}>
-                    Run agent to fill form
-                  </button>
-                )}
-                {state.error ? (
-                  <p className="text-xs text-red-700 dark:text-red-300">
-                    {state.error in en ? t(state.error as MessageKey) : state.error}
-                  </p>
-                ) : null}
               </section>
             </div>
-
-            {runEntries.length || state.streaming ? (
-              <div className="flex max-h-80 shrink-0 flex-col">
-                <Transcript
-                  entries={runEntries}
-                  streaming={state.streaming}
-                  live={
-                    state.status === 'running' || state.status === 'awaiting_user'
-                      ? { startedAt: state.startedAt, waiting: state.status === 'awaiting_user' }
-                      : undefined
-                  }
-                />
-              </div>
-            ) : null}
           </div>
         </div>
       )}
+      */}
+      <div className="flex min-h-0 flex-1 flex-col">
+        <iframe ref={fillFormRef} title="Fill form" src={FILL_FORM_URL} className="min-h-0 flex-1 border-0 bg-nb-bg" />
+        <div className="flex shrink-0 flex-col gap-2.5 overflow-y-auto p-3">
+          <section className="flex shrink-0 flex-col gap-2 rounded-2xl border border-nb-border/70 bg-nb-surface/40 p-3 shadow-sm">
+            {noModel ? (
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                {t('composer.needModel')}{' '}
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => void chrome.tabs.create({ url: chrome.runtime.getURL('/options.html#providers') })}>
+                  {t('composer.setUpModel')}
+                </button>
+              </p>
+            ) : null}
+            {active ? (
+              <button
+                type="button"
+                className="flex items-center justify-center gap-2 rounded-xl border border-nb-border bg-nb-bg px-3 py-2.5 text-sm font-semibold text-nb-fg"
+                onClick={() =>
+                  state.conversationId && client?.send({ type: 'stop', conversationId: state.conversationId })
+                }>
+                Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!client || !model || !runText.trim()}
+                className="flex items-center justify-center gap-2 rounded-xl bg-nb-accent px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:opacity-40"
+                onClick={() => void runAgent()}>
+                Run agent to fill form
+              </button>
+            )}
+            {state.error ? (
+              <p className="text-xs text-red-700 dark:text-red-300">
+                {state.error in en ? t(state.error as MessageKey) : state.error}
+              </p>
+            ) : null}
+          </section>
+
+          {runEntries.length || state.streaming ? (
+            <div className="flex max-h-80 shrink-0 flex-col">
+              <Transcript
+                entries={runEntries}
+                streaming={state.streaming}
+                live={
+                  state.status === 'running' || state.status === 'awaiting_user'
+                    ? { startedAt: state.startedAt, waiting: state.status === 'awaiting_user' }
+                    : undefined
+                }
+              />
+            </div>
+          ) : null}
+        </div>
+      </div>
       <Cards
         prompts={state.prompts}
         answer={(promptId, answer) => client?.send({ type: 'answer', promptId, answer })}
