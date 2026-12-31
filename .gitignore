@@ -16,3 +16,4 @@ axiom.json
 # Measurement runs write raw data here
 fixtures/.results
 .env.dev
+extension*.*

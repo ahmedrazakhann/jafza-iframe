@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fill form</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --surface: #141d2f;
+        --border: #263147;
+        --fg: #e7ecf5;
+        --muted: #8b96ab;
+        --accent: #4f7cff;
+        --danger: #f08a8a;
+        --ok: #7fd99a;
+        --radius: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          13px/1.5 -apple-system,
+          'Segoe UI',
+          system-ui,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        border-bottom: 1px solid var(--border);
+        padding: 0 10px;
+        flex-shrink: 0;
+      }
+      .tab {
+        appearance: none;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        padding: 9px 10px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab.active {
+        color: var(--fg);
+        border-bottom-color: var(--accent);
+      }
+      .tab .count {
+        margin-left: 4px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .panel {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        overflow-y: auto;
+      }
+      .panel[hidden] {
+        display: none;
+      }
+      label.field-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+      select,
+      input[type='search'] {
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--fg);
+        padding: 8px 10px;
+        font: inherit;
+      }
+      select:focus,
+      input:focus,
+      textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+      .details-box {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+        gap: 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 10px;
+      }
+      .details-box.dragging {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgb(79 124 255 / 25%) inset;
+      }
+      .details-box .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .details-box .row .left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .icon-btn {
+        appearance: none;
+        background: none;
+        border: none;
+        color: var(--muted);
+        padding: 3px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .icon-btn:hover {
+        background: rgb(255 255 255 / 8%);
+        color: var(--fg);
+      }
+      .icon-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      button.extract {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--fg);
+        padding: 6px 10px;
+        border-radius: 8px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      button.extract:hover {
+        border-color: var(--accent);
+      }
+      textarea {
+        flex: 1;
+        min-height: 90px;
+        resize: none;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--fg);
+        font:
+          12px/1.5 'DM Mono',
+          ui-monospace,
+          Consolas,
+          monospace;
+        padding: 10px;
+      }
+      .progress {
+        position: relative;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .progress-bar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 999px;
+        transition: width 0.4s ease-out;
+      }
+      .progress-bar.indeterminate {
+        width: 100%;
+        transition: none;
+        background-image: repeating-linear-gradient(
+          135deg,
+          var(--accent) 0,
+          var(--accent) 10px,
+          rgb(255 255 255 / 25%) 10px,
+          rgb(255 255 255 / 25%) 20px
+        );
+        background-size: 28px 28px;
+        animation: stripes 0.9s linear infinite;
+      }
+      @keyframes stripes {
+        from {
+          background-position: 0 0;
+        }
+        to {
+          background-position: 28px 0;
+        }
+      }
+      .progress-note {
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .error {
+        font-size: 12px;
+        color: var(--danger);
+        background: rgb(240 138 138 / 10%);
+        border-radius: 8px;
+        padding: 7px 10px;
+        flex-shrink: 0;
+      }
+      .payload-search {
+        flex-shrink: 0;
+      }
+      .payload-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .payload-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 9px 10px;
+      }
+      .payload-row .meta {
+        min-width: 0;
+        flex: 1;
+      }
+      .payload-row .name {
+        font-weight: 700;
+        color: var(--fg);
+      }
+      .payload-row .url {
+        color: var(--muted);
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+      .payload-row button {
+        appearance: none;
+        background: var(--accent);
+        border: none;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .state-note {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 10px 0;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="tabs">
+      <button type="button" class="tab active" id="tabFillBtn">Fill form</button>
+      <button type="button" class="tab" id="tabPayloadsBtn">
+        Payloads<span class="count" id="payloadCount"></span>
+      </button>
+    </nav>
+
+    <section class="panel" id="panelFill">
+      <div>
+        <label class="field-label" for="instructionSelect">Agent instruction</label>
+        <select id="instructionSelect">
+          <option value="">No instruction</option>
+        </select>
+      </div>
+
+      <div class="details-box" id="detailsBox">
+        <div class="row">
+          <div class="left">
+            <span>My details</span>
+            <button type="button" class="icon-btn" id="copyBtn" title="Copy details" aria-label="Copy details">
+              &#x2398;
+            </button>
+          </div>
+          <input type="file" id="fileInput" multiple hidden accept=".json,.xml,.txt,.csv,.pdf,image/*" />
+          <button type="button" class="extract" id="extractBtn">Extract from files</button>
+        </div>
+        <div class="progress" id="progress" style="display: none">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="progress-note" id="progressNote" style="display: none"></p>
+        <textarea
+          id="detailsInput"
+          spellcheck="false"
+          placeholder="Paste your details as JSON or XML, or extract them from files."></textarea>
+        <p class="error" id="detailsError" style="display: none"></p>
+      </div>
+    </section>
+
+    <section class="panel" id="panelPayloads" hidden>
+      <input type="search" class="payload-search" id="payloadSearch" placeholder="Search name or URL pattern" />
+      <div class="payload-list" id="payloadList">
+        <p class="state-note">Loading…</p>
+      </div>
+    </section>
+
+    <script>
+      // The backend this page reads payloads/instructions from and posts extraction uploads to.
+      // No chrome.* access here at all: this page is a plain static site, iframed by the extension's
+      // side panel. It reports the composed run text to the parent over postMessage.
+      const BACKEND_URL = 'http://localhost:3333';
+      const MAX_FILE_BYTES = 4 * 1024 * 1024;
+      const DETAILS_KEY = 'nb_fillform_details';
+      const INSTRUCTION_KEY = 'nb_fillform_instruction_id';
+
+      const tabFillBtn = document.getElementById('tabFillBtn');
+      const tabPayloadsBtn = document.getElementById('tabPayloadsBtn');
+      const panelFill = document.getElementById('panelFill');
+      const panelPayloads = document.getElementById('panelPayloads');
+      const payloadCountEl = document.getElementById('payloadCount');
+      const instructionSelect = document.getElementById('instructionSelect');
+      const detailsBox = document.getElementById('detailsBox');
+      const detailsInput = document.getElementById('detailsInput');
+      const detailsError = document.getElementById('detailsError');
+      const copyBtn = document.getElementById('copyBtn');
+      const extractBtn = document.getElementById('extractBtn');
+      const fileInput = document.getElementById('fileInput');
+      const progress = document.getElementById('progress');
+      const progressBar = document.getElementById('progressBar');
+      const progressNote = document.getElementById('progressNote');
+      const payloadSearch = document.getElementById('payloadSearch');
+      const payloadList = document.getElementById('payloadList');
+
+      let instructions = [];
+      let payloads = [];
+      let extracting = false;
+
+      function switchTab(tab) {
+        const onFill = tab === 'fill';
+        tabFillBtn.classList.toggle('active', onFill);
+        tabPayloadsBtn.classList.toggle('active', !onFill);
+        panelFill.hidden = !onFill;
+        panelPayloads.hidden = onFill;
+      }
+      tabFillBtn.addEventListener('click', () => switchTab('fill'));
+      tabPayloadsBtn.addEventListener('click', () => switchTab('payloads'));
+
+      // Combines the chosen instruction (if any) with the details JSON into the one message the
+      // agent receives — the same shape src/side-panel/forms.ts used to build inside the extension.
+      function composeRunText(instruction, details) {
+        const body = `Details (JSON for this form — match keys/values to the live page fields by meaning; ask_user if unsure):\n${details}`;
+        if (!instruction) return body;
+        return `Agent instruction for this form, "${instruction.name}" (the user chose it; follow it while you fill the form, but the safety rules come first):\n\n${instruction.instructions.trim()}\n\n${body}`;
+      }
+
+      function currentInstruction() {
+        const id = Number(instructionSelect.value);
+        return instructions.find(item => item.id === id) ?? null;
+      }
+
+      // Tells the extension what to run, every time the details or the chosen instruction change.
+      function reportRunText() {
+        const details = detailsInput.value.trim();
+        const runText = details ? composeRunText(currentInstruction(), details) : '';
+        window.parent.postMessage({ __nbFillForm: true, runText }, '*');
+      }
+
+      function saveDetails(text) {
+        detailsInput.value = text;
+        detailsError.style.display = 'none';
+        localStorage.setItem(DETAILS_KEY, text);
+        reportRunText();
+      }
+
+      detailsInput.value = localStorage.getItem(DETAILS_KEY) ?? '';
+      detailsInput.addEventListener('input', () => {
+        localStorage.setItem(DETAILS_KEY, detailsInput.value);
+        detailsError.style.display = 'none';
+        reportRunText();
+      });
+
+      instructionSelect.addEventListener('change', () => {
+        localStorage.setItem(INSTRUCTION_KEY, instructionSelect.value);
+        reportRunText();
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        if (!detailsInput.value.trim()) return;
+        await navigator.clipboard.writeText(detailsInput.value);
+        copyBtn.textContent = '✓';
+        setTimeout(() => (copyBtn.innerHTML = '&#x2398;'), 1200);
+      });
+
+      // Drag and drop files onto the details box, same as picking them from the file dialog.
+      detailsBox.addEventListener('dragover', event => {
+        if (extracting || !event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        detailsBox.classList.add('dragging');
+      });
+      detailsBox.addEventListener('dragleave', event => {
+        if (!detailsBox.contains(event.relatedTarget)) detailsBox.classList.remove('dragging');
+      });
+      detailsBox.addEventListener('drop', event => {
+        event.preventDefault();
+        detailsBox.classList.remove('dragging');
+        if (!extracting) void extractFiles([...event.dataTransfer.files]);
+      });
+
+      extractBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const files = [...fileInput.files];
+        fileInput.value = '';
+        if (files.length) void extractFiles(files);
+      });
+
+      function setProgress(percent) {
+        if (percent === null) {
+          progress.style.display = 'none';
+          progressNote.style.display = 'none';
+          progressBar.classList.remove('indeterminate');
+          progressBar.style.width = '0%';
+          return;
+        }
+        progress.style.display = 'block';
+        progressNote.style.display = 'block';
+        if (percent === 'indeterminate') {
+          progressBar.classList.add('indeterminate');
+          progressNote.textContent = 'Reading the document…';
+        } else {
+          progressBar.classList.remove('indeterminate');
+          progressBar.style.width = `${percent}%`;
+          progressNote.textContent = `Uploading… ${percent}%`;
+        }
+      }
+
+      function extractFiles(files) {
+        const tooBig = files.find(file => file.size > MAX_FILE_BYTES);
+        if (tooBig) {
+          detailsError.textContent = `"${tooBig.name}" is larger than 4 MB.`;
+          detailsError.style.display = 'block';
+          return;
+        }
+        extracting = true;
+        extractBtn.disabled = true;
+        extractBtn.textContent = 'Extracting…';
+        detailsInput.disabled = true;
+        detailsError.style.display = 'none';
+        setProgress(0);
+
+        const form = new FormData();
+        for (const file of files) form.append('files', file);
+
+        return new Promise(resolve => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', `${BACKEND_URL}/api/extract`);
+          xhr.upload.addEventListener('progress', event => {
+            if (!event.lengthComputable) return;
+            const percent = Math.round((event.loaded / event.total) * 100);
+            setProgress(percent);
+            if (percent >= 100) setProgress('indeterminate');
+          });
+          const finish = error => {
+            extracting = false;
+            extractBtn.disabled = false;
+            extractBtn.textContent = 'Extract from files';
+            detailsInput.disabled = false;
+            setProgress(null);
+            if (error) {
+              detailsError.textContent = error;
+              detailsError.style.display = 'block';
+            }
+            resolve();
+          };
+          xhr.addEventListener('error', () => finish('Network error'));
+          xhr.addEventListener('load', () => {
+            let body;
+            try {
+              body = JSON.parse(xhr.responseText);
+            } catch {
+              body = null;
+            }
+            if (xhr.status < 200 || xhr.status >= 300 || !body || body.status !== true) {
+              finish(body?.message || `HTTP ${xhr.status}`);
+              return;
+            }
+            const details = typeof body.data === 'string' ? body.data : JSON.stringify(body.data, null, 2);
+            saveDetails(details);
+            finish(null);
+          });
+          xhr.send(form);
+        });
+      }
+
+      // The extension's "New session" clears this page's details without reloading it.
+      window.addEventListener('message', event => {
+        const message = event.data;
+        if (!message || message.__nbFillForm !== true) return;
+        if (message.command === 'clear') saveDetails('');
+      });
+
+      function renderPayloadOptions() {
+        payloadCountEl.textContent = payloads.length ? ` (${payloads.length})` : '';
+      }
+
+      function renderInstructions() {
+        const previous = localStorage.getItem(INSTRUCTION_KEY) ?? '';
+        instructionSelect.innerHTML = '<option value="">No instruction</option>';
+        for (const item of instructions) {
+          const option = document.createElement('option');
+          option.value = String(item.id);
+          option.textContent = item.name;
+          instructionSelect.append(option);
+        }
+        instructionSelect.value = previous;
+        if (instructionSelect.value !== previous) instructionSelect.value = '';
+      }
+
+      function renderPayloadList() {
+        const query = payloadSearch.value.trim().toLowerCase();
+        const shown = payloads.filter(row => `${row.name} ${row.urlPattern}`.toLowerCase().includes(query));
+        payloadList.textContent = '';
+        if (!shown.length) {
+          const note = document.createElement('p');
+          note.className = 'state-note';
+          note.textContent = payloads.length ? 'No payloads match your search.' : 'No payloads yet.';
+          payloadList.append(note);
+          return;
+        }
+        for (const row of shown) {
+          const item = document.createElement('div');
+          item.className = 'payload-row';
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          const name = document.createElement('div');
+          name.className = 'name';
+          name.textContent = row.name;
+          const url = document.createElement('div');
+          url.className = 'url';
+          url.textContent = row.urlPattern;
+          meta.append(name, url);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Use';
+          button.addEventListener('click', () => {
+            saveDetails(row.payloadSchema);
+            switchTab('fill');
+          });
+          item.append(meta, button);
+          payloadList.append(item);
+        }
+      }
+      payloadSearch.addEventListener('input', renderPayloadList);
+
+      async function loadPayloads() {
+        try {
+          const response = await fetch(`${BACKEND_URL}/api/form-payloads`);
+          const body = await response.json();
+          payloads = response.ok && body.status === true ? body.data : [];
+        } catch {
+          payloads = [];
+        }
+        renderPayloadOptions();
+        renderPayloadList();
+      }
+
+      async function loadInstructions() {
+        try {
+          const response = await fetch(`${BACKEND_URL}/api/agent-instructions`);
+          const body = await response.json();
+          instructions = response.ok && body.status === true ? body.data : [];
+        } catch {
+          instructions = [];
+        }
+        renderInstructions();
+      }
+
+      void loadPayloads();
+      void loadInstructions().then(reportRunText);
+      reportRunText();
+    </script>
+  </body>
+</html>
