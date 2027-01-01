@@ -317,12 +317,17 @@
       </div>
     </section>
 
-<div class="row" style="flex-shrink: 0">
-  <input type="search" class="payload-search" id="payloadSearch" placeholder="Search name or URL pattern" />
-  <button type="button" class="icon-btn" id="reloadPayloadsBtn" title="Reload payloads" aria-label="Reload payloads">
-    &#x21bb;
-  </button>
-</div>
+    <section class="panel" id="panelPayloads" hidden>
+      <div class="row" style="flex-shrink: 0">
+        <input type="search" class="payload-search" id="payloadSearch" placeholder="Search name or URL pattern" />
+        <button type="button" class="icon-btn" id="reloadPayloadsBtn" title="Reload payloads" aria-label="Reload payloads">
+          &#x21bb;
+        </button>
+      </div>
+      <div class="payload-list" id="payloadList">
+        <p class="state-note">Loading…</p>
+      </div>
+    </section>
 
     <script>
       // The backend this page reads payloads/instructions from and posts extraction uploads to.
